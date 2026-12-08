@@ -1,0 +1,1 @@
+This folder is used to store all local data sets, for example CSV or JSON files.
