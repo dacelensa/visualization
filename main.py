@@ -10,7 +10,7 @@ import plotly.express as px
 import analysis.data_modelling as dm  # loading in your data_modeling.py
 
 # load in the dataset
-# in our example, we use the Netflix dataset
+# in our example, we use the sample dataset
 df = pd.read_csv("data/sample.csv")
 
 # First start by cleaning and preparing the data
