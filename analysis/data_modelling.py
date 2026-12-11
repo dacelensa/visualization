@@ -1,15 +1,110 @@
-### This file is an example of how to perform data cleaning and modelling
-### This is for the group work - collaborative part of your final project
-### You will define functions that will be used in main.py
-### You should delete and create data structures and data analysis functions below with your own code
-### You might have multiple functions per Research Question (RQ)
-
 import pandas as pd
 
 
-# ADD CODE to clean our data set
-def clean_data(df: pd.DataFrame) -> pd.DataFrame:
+def normalize_airport_data(df: pd.DataFrame) -> pd.DataFrame:
+    return (
+        df.rename(
+            columns={
+                "ident": "code",
+                "latitude_deg": "latitude",
+                "longitude_deg": "longitude",
+                "iso_country": "country",
+            }
+        )
+        .set_index("code")
+        .astype({"latitude": "float64", "longitude": "float64"})
+    )
+
+
+def build_airports_ds(traffic_ds: dict, airports_ds: pd.DataFrame):
     """
-    cleans dataset: (well not yet)
+    Returns one row per airport, indexed by airport code
+    @param traffic_ds: Traffic from Eurostat
+    @param airports_ds: airports dataset from airports.csv
+    @return: Returns a data frame with airport code as index and airport information as columns.
     """
-    return df
+    # Mapping of known airport codes from airports.csv dataset to eurostat dataset
+    AIRPORT_CODE_LOOKUP_MAP = {"EDDT": "DE-0876", "LGAT": "GR-0098"}
+
+    routes = traffic_ds["dimension"]["airp_pr"]["category"]["label"]
+    airport_codes = set()
+
+    # Extract airport codes of all airports from Eurostat dataset
+    for key in routes.keys():
+        # The key is always in this format: <CountryCode>_<AirportCode>_<CountryCode>_<AirportCode>
+        _, from_airport_code, _, to_airport_code = key.split("_")
+        # For each airport code, verify if it's already represented in list of known airport codex
+        airport_codes.update((from_airport_code, to_airport_code))
+
+    # There is some inconsistency between Eurostat airport codes and our airports.csv dataset
+    # To consolidate this, do a second look-up
+    resolved_codes = {}
+
+    for code in sorted(airport_codes):
+        csv_code = code
+        if code not in airports_ds.index:
+            csv_code = AIRPORT_CODE_LOOKUP_MAP.get(code, code)
+        if csv_code in airports_ds.index:
+            resolved_codes[code] = csv_code
+
+    airports = airports_ds.loc[list(resolved_codes.values())].copy()
+    airports.index = pd.Index(list(resolved_codes), name="code")
+
+    # Sanity check: Verify that all airport codes are present and we have all information
+    missing_codes = airport_codes - set(airports.index)
+
+    if missing_codes:
+        print(
+            f"[Warning] Some airport codes are missing: {', '.join(sorted(missing_codes))}"
+        )
+
+    return airports
+
+
+def build_danish_airports_ds(airports_ds: pd.DataFrame) -> list[str]:
+    return airports_ds.loc[airports_ds["country"].eq("DK")].index.tolist()
+
+
+def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
+    """
+    Decode one row per reported observation, indexed by origin and destination.
+    """
+    dimension_names = traffic_ds["id"]
+    catalogs = []
+
+    for dimension in dimension_names:
+        dimension_catalog = traffic_ds["dimension"][dimension]["category"]["index"]
+        catalogs.append(sorted(dimension_catalog, key=dimension_catalog.get))
+
+    # Each value key is an offset into ordered combination of values
+    coordinates = pd.MultiIndex.from_product(catalogs, names=dimension_names)
+    passengers = pd.Series(
+        traffic_ds["value"], name="passengers", dtype="Int64"
+    ).dropna()
+    passengers.index = coordinates.take(passengers.index.astype(int))
+
+    observations = passengers.reset_index().rename(
+        columns={
+            "airp_pr": "eurostat_key",
+            "time": "period",
+            "tra_meas": "measure",
+        }
+    )[["eurostat_key", "period", "measure", "passengers"]]
+    route_parts = (
+        observations["eurostat_key"]
+        .str.replace(" ", "_", regex=False)
+        .str.split("_", expand=True)
+        .reindex(columns=[1, 3])
+    )
+    observations[["from_code", "to_code"]] = route_parts
+    return observations.set_index(["from_code", "to_code"], drop=False).sort_index()
+
+
+def build_airport_traffic_ds(
+    traffic_ds: dict, entry_airport_codes: list[str]
+) -> pd.DataFrame:
+    return None
+
+
+def build_route_traffic_ds():
+    return None
