@@ -1,8 +1,9 @@
 import dash
+import pandas as pd
 from dash import dcc, html
 
 
-def menu_component():
+def menu_component() -> html.Div:
     return dash.html.Nav(
         [
             dash.dcc.Link("Overview", href="/"),
@@ -11,7 +12,9 @@ def menu_component():
     )
 
 
-def filter_component(traffic_data, danish_airports, airports):
+def filter_component(
+    traffic_data: pd.DataFrame, danish_airports: list[str], airports: pd.DataFrame
+) -> html.Div:
     year_min = 2014
     year_max = 2024
     traffic_years = traffic_data["period"].str[:4].astype(int)
