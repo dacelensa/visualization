@@ -32,9 +32,12 @@ def build_airports_ds(traffic_ds: dict, airports_ds: pd.DataFrame):
     # Extract airport codes of all airports from Eurostat dataset
     for key in routes.keys():
         # The key is always in this format: <CountryCode>_<AirportCode>_<CountryCode>_<AirportCode>
-        _, from_airport_code, _, to_airport_code = key.split("_")
+        split_key = key.split("_")
+        from_airport_code = split_key[1]
+        to_airport_code = split_key[3]
         # For each airport code, verify if it's already represented in list of known airport codex
-        airport_codes.update((from_airport_code, to_airport_code))
+        airport_codes.add(from_airport_code)
+        airport_codes.add(to_airport_code)
 
     # There is some inconsistency between Eurostat airport codes and our airports.csv dataset
     # To consolidate this, do a second look-up
@@ -78,9 +81,7 @@ def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
 
     # Each value key is an offset into ordered combination of values
     coordinates = pd.MultiIndex.from_product(catalogs, names=dimension_names)
-    passengers = pd.Series(
-        traffic_ds["value"], name="passengers", dtype="Int64"
-    ).dropna()
+    passengers = pd.Series(traffic_ds["value"], name="passengers", dtype="int")
     passengers.index = coordinates.take(passengers.index.astype(int))
 
     observations = passengers.reset_index().rename(
