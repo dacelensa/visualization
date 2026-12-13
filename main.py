@@ -11,14 +11,18 @@ import data
 app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP], use_pages=True)
 app.layout = dbc.Container(
     [
-        # Dashboard Title
-        html.H1("Denmark's Air Traffic Exploration", className="text-center my-4"),
-        components.menu_component(),
+        components.header_component(),
         components.filter_component(
             data.traffic_ds, data.danish_airports, data.airports
         ),
-        dash.page_container,
+        html.Div(
+            [
+                dash.page_container,
+            ],
+            className="flex-fill p-3",
+        ),
     ],
+    className="d-flex flex-column min-vh-100 p-0",
     fluid=True,
 )
 
