@@ -5,6 +5,7 @@ from dash import html, dash_table
 import dash_bootstrap_components as dbc
 import pandas as pd
 import plotly.express as px
+import components
 
 ### Your modules
 import analysis.data_modelling as dm
@@ -47,11 +48,14 @@ def print_total_arrivals_for_airport(airport_code: str):
 print_total_arrivals_for_airport(test_airport_code)
 
 
-app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
+app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP], use_pages=True)
 app.layout = dbc.Container(
     [
         # Dashboard Title
-        html.H1("The title of your Dashboard", className="text-center my-4"),
+        html.H1("Denmark's Air Traffic Exploration", className="text-center my-4"),
+        components.menu_component(),
+        components.filter_component(traffic_ds, danish_airports, airports),
+        dash.page_container,
     ],
     fluid=True,
 )
