@@ -98,13 +98,3 @@ def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
     )
     observations[["from_code", "to_code"]] = route_parts
     return observations.set_index(["from_code", "to_code"], drop=False).sort_index()
-
-
-def build_airport_traffic_ds(
-    traffic_ds: dict, entry_airport_codes: list[str]
-) -> pd.DataFrame:
-    return None
-
-
-def build_route_traffic_ds():
-    return None
