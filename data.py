@@ -15,3 +15,5 @@ danish_airports = dm.build_danish_airports_ds(airports)
 # Usage: danish_airports[<index>]
 
 traffic_ds = dm.build_traffic_ds(traffic_data)
+
+routes = dm.build_routes_ds(traffic_ds, airports)

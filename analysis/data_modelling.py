@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+from haversine import haversine_vector, Unit
 
 def normalize_airport_data(df: pd.DataFrame) -> pd.DataFrame:
     return (
@@ -99,3 +100,37 @@ def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
     )
     observations[["from_code", "to_code"]] = route_parts
     return observations.set_index(["from_code", "to_code"], drop=False).sort_index()
+
+
+def build_routes_ds(
+        traffic_ds: pd.DataFrame, 
+        airports: pd.DataFrame
+        ) -> pd.DataFrame:
+    """
+    Returns one row per route and calculates the distance between airports (A to B, and B to A are separate rows)
+    """
+    routes = traffic_ds[["from_code", "to_code"]].drop_duplicates().reset_index(drop=True)
+    coordinates = airports.reset_index()[["latitude", "longitude", "code"]]
+    routes = routes.merge(coordinates.rename(columns={
+        "latitude": "from_latitude", 
+        "longitude": "from_longitude"}), 
+        left_on="from_code", 
+        right_on="code", 
+        how="left").drop(columns=["code"])
+    ### add destination coordinates
+    routes = routes.merge(coordinates.rename(columns={
+        "latitude": "to_latitude", 
+        "longitude": "to_longitude"}), 
+        left_on="to_code",
+        right_on="code",
+        how="left").drop(columns=["code"])
+
+    ### drop rows with missing coordinates
+    routes = routes.dropna(subset=["from_latitude", "from_longitude", "to_latitude", "to_longitude"]).reset_index(drop=True)
+
+    ### add distance column
+    routes["distance_km"] = haversine_vector(
+        routes[["from_latitude", "from_longitude"]].to_numpy(),
+        routes[["to_latitude", "to_longitude"]].to_numpy(),
+        Unit.KILOMETERS)
+    return routes
