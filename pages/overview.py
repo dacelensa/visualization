@@ -3,16 +3,26 @@ from analysis.RQ1 import build_airport_traffic_for_year
 import data
 import plotly.express as px
 import dash_bootstrap_components as dbc
+import components
 
 register_page(__name__, path="/", name="overview")
 layout = html.Div(
     [
-        dbc.Switch(
-            id="hide-top-airport",
-            label="Hide busiest airport/Copenhagen airport",
-            value=False,
+        components.filter_component(
+            data.traffic_ds, data.danish_airports, data.airports,
+            showAirportFilter=False
         ),
-        dcc.Graph(id="traffic_annual"),
+        html.Div(
+            [
+                dbc.Switch(
+                    id="hide-top-airport",
+                    label="Hide busiest airport/Copenhagen airport",
+                    value=False,
+                ),
+                dcc.Graph(id="traffic_annual"),
+            ],
+            className="flex-fill p-3",
+        ),
     ]
 )
 

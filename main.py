@@ -12,15 +12,7 @@ app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP], use_pages
 app.layout = dbc.Container(
     [
         components.header_component(),
-        components.filter_component(
-            data.traffic_ds, data.danish_airports, data.airports
-        ),
-        html.Div(
-            [
-                dash.page_container,
-            ],
-            className="flex-fill p-3",
-        ),
+        dash.page_container
     ],
     className="d-flex flex-column min-vh-100 p-0",
     fluid=True,

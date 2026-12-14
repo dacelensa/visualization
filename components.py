@@ -31,62 +31,72 @@ def menu_component() -> html.Div:
 
 
 def filter_component(
-    traffic_data: pd.DataFrame, danish_airports: list[str], airports: pd.DataFrame
+    traffic_data: pd.DataFrame, danish_airports: list[str], airports: pd.DataFrame,
+    showAirportFilter: bool = True, showYearFilter: bool = True
 ) -> html.Div:
-    year_min = 2014
-    year_max = 2024
-    traffic_years = traffic_data["period"].str[:4].astype(int)
-    year_options = sorted(
-        traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
-    )
-    airport_options = airports.loc[danish_airports, "name"].to_dict()
 
     label_className = "fw-semibold"
     input_style = {"width": "175px"}
     filter_className = "d-flex flex-column gap-1"
 
+    filters = []
+
+    if showAirportFilter:
+        airport_options = airports.loc[danish_airports, "name"].to_dict()
+        filters.append(
+            html.Div(
+                [
+                    html.Label(
+                        "Airport",
+                        htmlFor="airport-dropdown",
+                        className=label_className,
+                    ),
+                    dcc.Dropdown(
+                        id="airport-dropdown",
+                        options=airport_options,
+                        value=danish_airports[0],
+                        clearable=False,
+                        style=input_style,
+                        placeholder="Select an airport",
+                    ),
+                ],
+                className=filter_className,
+            )
+        )
+
+    if showYearFilter:
+        year_min = 2014
+        year_max = 2024
+        traffic_years = traffic_data["period"].str[:4].astype(int)
+        year_options = sorted(
+            traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
+        )
+        filters.append(
+            html.Div(
+                [
+                    html.Label(
+                        "Year",
+                        htmlFor="year-dropdown",
+                        className=label_className,
+                    ),
+                    dcc.Dropdown(
+                        id="year-dropdown",
+                        options=year_options,
+                        value=year_options[-1],
+                        clearable=False,
+                        style=input_style,
+                        placeholder="Select year",
+                    ),
+                ],
+                className=filter_className,
+            )
+        )
+
     return html.Div(
         [
             html.H3("Filters", className="fs-5 fw-bold m-0"),
             html.Div(
-                [
-                    html.Div(
-                        [
-                            html.Label(
-                                "Airport",
-                                htmlFor="airport-dropdown",
-                                className=label_className,
-                            ),
-                            dcc.Dropdown(
-                                id="airport-dropdown",
-                                options=airport_options,
-                                value=danish_airports[0],
-                                clearable=False,
-                                style=input_style,
-                                placeholder="Select an airport",
-                            ),
-                        ],
-                        className=filter_className,
-                    ),
-                    html.Div(
-                        [
-                            html.Label(
-                                "Year",
-                                htmlFor="year-dropdown",
-                                className=label_className,
-                            ),
-                            dcc.Dropdown(
-                                id="year-dropdown",
-                                options=year_options,
-                                value=year_options[-1],
-                                clearable=False,
-                                style=input_style,
-                                placeholder="Select year",
-                            ),
-                        ],
-                        className=filter_className,
-                    ),
-                ],
+                filters,
                 className="d-flex flex-row gap-4 align-items-center flex-nowrap",
             ),
         ],
