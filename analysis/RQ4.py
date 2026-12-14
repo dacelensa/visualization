@@ -1,41 +1,75 @@
-#Testing
 import pandas as pd
-from data import traffic_ds, airports, danish_airports, routes
-#run with: python -m analysis.RQ4
+from haversine import haversine, Unit
 
-#print(traffic_ds.head())
-#print(airports.head())
-#print(f"danish airports: {danish_airports}")
 
-# testing filters
-starting_airport = "EKCH"
-destination = "LFPG"
-year = 2018
-month = 7
+def build_nearby_destinations(
+    traffic_ds: pd.DataFrame,
+    airports: pd.DataFrame,
+    routes: pd.DataFrame,
+    starting_airports: list[str],
+    destination: str,
+    year: int,
+    month: int,
+    radius: int = 400
 
-#finding where this destination is
-target = airports.loc[destination]
-#print(target)
-#name         Charles de Gaulle International Airport
-#latitude                                    49.00896
-#longitude                                   2.554117
-#country                                           FR
+) -> pd.DataFrame:
 
-#Get the coordinates seperately
-latitude = target["latitude"]
-longitude = target["longitude"]
-#print(latitude)
-#print(longitude)
+    target = airports.loc[destination]
+    latitude = target["latitude"]
+    longitude = target["longitude"]
 
-# Testing the routes dataframe
-#print("ROUTES")
-#print(routes.head())
-#print(routes.columns)
-#print(routes.shape)
+    available_routes = routes.loc[
+        routes["from_code"].isin(starting_airports)
+    ].copy()
 
-# Filtering historical routes to the chosen danish airport
-available_routes = routes.loc[
-    routes["from_code"] == starting_airport
-].copy()
+    available_routes["distance_from_destination"] = available_routes.apply(
+        lambda row: haversine(
+            (latitude, longitude),
+            (row["to_latitude"], row["to_longitude"]),
+            Unit.KILOMETERS
+        ),
+        axis=1
+    )
 
-print("ar",available_routes.head())
+    nearby_routes = available_routes.loc[available_routes["distance_from_destination"] <= radius]
+    nearby_routes = nearby_routes.copy()
+    nearby_routes["name"] = nearby_routes["to_code"].map(
+        airports["name"]
+    )
+
+    nearby_routes["display_name"] = (
+        nearby_routes["name"]
+        .str.replace ("International", "")
+        .str.replace ("Airport", "")
+        .str.strip()
+    )
+
+    filtered_traffic = traffic_ds.loc[
+        (traffic_ds["from_code"].isin(starting_airports))
+        & (traffic_ds["to_code"].isin(nearby_routes["to_code"]))
+        & (traffic_ds["period"] == f"{year}-{month:02d}")
+        & (traffic_ds["measure"] == "PAS_BRD_DEP") #We only want departures therfore this measure is chosen
+    ]
+
+    passenger_counts = filtered_traffic.reset_index(drop=True).groupby(
+        ["from_code","to_code"]
+    )["passengers"].sum()
+
+    result = nearby_routes.merge(
+    passenger_counts,
+    on=["from_code", "to_code"],
+    how="inner"
+    )
+
+    # Remove routes with no passengers
+    result = result.loc[result["passengers"] > 0].copy()
+
+    # Identify selected destination
+    result["destination_type"] = "Suggestion"
+
+    result.loc[
+        result["to_code"] == destination,
+        "destination_type"
+    ] = "Selected"
+
+    return result
