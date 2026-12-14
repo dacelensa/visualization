@@ -9,7 +9,7 @@ layout = html.Div(
     [
         dbc.Switch(
             id="hide-top-airport",
-            label="Hide busiest airport",
+            label="Hide busiest airport/Copenhagen airport",
             value=False,
         ),
         dcc.Graph(id="traffic_annual"),
