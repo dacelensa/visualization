@@ -1,6 +1,7 @@
 import pandas as pd
 from haversine import haversine, Unit
 
+### CLEAN ANALYSIS CODE ###
 
 def build_nearby_destinations(
     traffic_ds: pd.DataFrame,
@@ -61,10 +62,7 @@ def build_nearby_destinations(
     how="inner"
     )
 
-    # Remove routes with no passengers
     result = result.loc[result["passengers"] > 0].copy()
-
-    # Identify selected destination
     result["destination_type"] = "Suggestion"
 
     result.loc[
