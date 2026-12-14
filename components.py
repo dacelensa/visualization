@@ -1,7 +1,7 @@
 import dash
 import pandas as pd
 from dash import dcc, html
-
+import data as d
 
 def header_component() -> html.Div:
     return dash.html.Header(
@@ -29,68 +29,36 @@ def menu_component() -> html.Div:
         className="d-flex gap-3",
     )
 
+def filter_component(id: str, label: str, options: dict, value: str) -> html.Div:
+    return html.Div(
+        [
+            html.Label(
+                label,
+                htmlFor=id,
+                className="fw-semibold",
+            ),
+            dcc.Dropdown(
+                id=id,
+                options=options,
+                value=value,
+                clearable=False,
+                style= {"width": "175px"},
+                placeholder=label,
+            ),
+        ],
+        className="d-flex flex-column gap-1",
+    )
 
-def filter_component(
-    traffic_data: pd.DataFrame, danish_airports: list[str], airports: pd.DataFrame,
+def filter_panel_component(
     showAirportFilter: bool = True, showYearFilter: bool = True
 ) -> html.Div:
-
-    label_className = "fw-semibold"
-    input_style = {"width": "175px"}
-    filter_className = "d-flex flex-column gap-1"
-
     filters = []
 
     if showAirportFilter:
-        airport_options = airports.loc[danish_airports, "name"].to_dict()
-        filters.append(
-            html.Div(
-                [
-                    html.Label(
-                        "Airport",
-                        htmlFor="airport-dropdown",
-                        className=label_className,
-                    ),
-                    dcc.Dropdown(
-                        id="airport-dropdown",
-                        options=airport_options,
-                        value=danish_airports[0],
-                        clearable=False,
-                        style=input_style,
-                        placeholder="Select an airport",
-                    ),
-                ],
-                className=filter_className,
-            )
-        )
+        filters.append(filter_component("airport-filter-dropdown", "Airport", d.danish_airports_filter_options, d.danish_airports[0]))
 
     if showYearFilter:
-        year_min = 2014
-        year_max = 2024
-        traffic_years = traffic_data["period"].str[:4].astype(int)
-        year_options = sorted(
-            traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
-        )
-        filters.append(
-            html.Div(
-                [
-                    html.Label(
-                        "Year",
-                        htmlFor="year-dropdown",
-                        className=label_className,
-                    ),
-                    dcc.Dropdown(
-                        id="year-dropdown",
-                        options=year_options,
-                        value=year_options[-1],
-                        clearable=False,
-                        style=input_style,
-                        placeholder="Select year",
-                    ),
-                ],
-                className=filter_className,
-            )
-        )
+        filters.append(filter_component("year-filter-dropdown", "Year", d.year_filter_options, d.year_filter_options[-1]))
 
     return html.Div(
         [
