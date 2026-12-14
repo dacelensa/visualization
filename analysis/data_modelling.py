@@ -165,4 +165,4 @@ def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: lis
     """
     Returns a dictionary of Danish airport options, where key is the airport code and the value is the name of the airport.
     """
-    return airports_ds.loc[danish_airports, "name"].to_dict()
+    return airports_ds.loc[danish_airports, "name"].sort_values().to_dict()
