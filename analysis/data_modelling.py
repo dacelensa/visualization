@@ -1,5 +1,5 @@
 import pandas as pd
-
+import numpy as np
 
 def normalize_airport_data(df: pd.DataFrame) -> pd.DataFrame:
     return (
