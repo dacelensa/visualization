@@ -149,3 +149,14 @@ def build_routes_ds(
         routes[["to_latitude", "to_longitude"]].to_numpy(),
         Unit.KILOMETERS)
     return routes
+
+def build_year_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
+    year_min = 2014
+    year_max = 2024
+    traffic_years = traffic_ds["period"].str[:4].astype(int)
+    return sorted(
+        traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
+    )
+
+def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: list[str]) -> dict:
+    return airports_ds.loc[danish_airports, "name"].to_dict()
