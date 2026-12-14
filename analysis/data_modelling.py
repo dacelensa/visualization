@@ -74,24 +74,36 @@ def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
     Decode one row per reported observation, indexed by origin and destination.
     """
     dimension_names = traffic_ds["id"]
-    catalogs = []
+    dimension_values = []
 
-    for dimension in dimension_names:
-        dimension_catalog = traffic_ds["dimension"][dimension]["category"]["index"]
-        catalogs.append(sorted(dimension_catalog, key=dimension_catalog.get))
+    for dimension_name in dimension_names:
+        dimension_value = traffic_ds["dimension"][dimension_name]["category"]["index"]
+        dimension_values.append(sorted(dimension_value, key=dimension_value.get))
 
-    # Each value key is an offset into ordered combination of values
-    coordinates = pd.MultiIndex.from_product(catalogs, names=dimension_names)
-    passengers = pd.Series(traffic_ds["value"], name="passengers", dtype="int")
-    passengers.index = coordinates.take(passengers.index.astype(int))
+    # Build MultiIndex
+    # The MultiIndex is a cartesian product of all dimensions with corresponding dimension names
+    idx = pd.MultiIndex.from_product(dimension_values, names=dimension_names)
 
-    observations = passengers.reset_index().rename(
+    # Take all values from JSON and create a Series - instead of having a key-value
+    # dictionary, this gives us a one-dimensional array with an associated index.
+    values = pd.Series(traffic_ds["value"], name="passengers", dtype="int")
+
+    # Map the numeric indices to their corresponding dimension combinations
+    # in the MultiIndex, preserving the original positions of the values.
+    values.index = idx.take(values.index.astype(int))
+
+    # Take the values and turn the into a table with one row per observation.
+    # Each row contains the Eurostat route key, period, measure and passenger count.
+    observations = values.reset_index().rename(
         columns={
             "airp_pr": "eurostat_key",
             "time": "period",
             "tra_meas": "measure",
         }
     )[["eurostat_key", "period", "measure", "passengers"]]
+
+    # Get airport code for both Arrival and Departure airports from Eurostat key
+    # The Eurostat key is formatted like this: <country-code>_<airport-code-from>_<country_code>_<airport-code-to>
     route_parts = (
         observations["eurostat_key"]
         .str.replace(" ", "_", regex=False)
@@ -99,6 +111,9 @@ def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
         .reindex(columns=[1, 3])
     )
     observations[["from_code", "to_code"]] = route_parts
+
+    # Set Arrival and Destination airport codes as index of the table
+    # This will allow us to search through the data set either by arrival airport code, destination airport code, or both (and find pairs)
     return observations.set_index(["from_code", "to_code"], drop=False).sort_index()
 
 
