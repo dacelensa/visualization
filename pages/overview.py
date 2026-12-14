@@ -1,36 +1,58 @@
 from dash import html, register_page, callback, Input, Output, dcc
-from analysis.RQ1 import build_airport_traffic_for_year
+from analysis.RQ1 import build_airport_traffic_for_year, build_airport_growth_per_year
 import data
 import plotly.express as px
 import dash_bootstrap_components as dbc
 import components as c
+import pandas as pd
+
+titleClassName = "fw-bold fs-3 mb-2"
 
 register_page(__name__, path="/", name="overview")
 layout = html.Div(
     [
         html.Div(
             [
+                # Annual traffic
                 html.Div(
                     [
-                        html.Div([
-                            c.filter_component("arrivals-departures-year-filter", "Year", data.year_filter_options, data.year_filter_options[-1]),
-                        ]),
-                        dbc.Switch(
-                            id="hide-top-airport",
-                            label="Hide busiest airport/Copenhagen airport",
-                            value=False,
+                        html.H2("Annual passenger traffic", className=titleClassName),
+                        html.Div(
+                            [
+                                html.Div([
+                                    c.filter_component("arrivals-departures-year-filter", "Year", data.year_filter_options, data.year_filter_options[-1]),
+                                ]),
+                                dbc.Switch(
+                                    id="hide-top-airport",
+                                    label="Hide busiest airport/Copenhagen airport",
+                                    value=False,
+                                ),
+                            ],
+                            className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1",
                         ),
-                    ],
-                    className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1",
+                        dcc.Graph(id="traffic_annual"),
+                    ]
                 ),
-
-                dcc.Graph(id="traffic_annual"),
+                # Traffic growth
+                html.Div(
+                    [
+                        html.H2("Traffic growth", className=titleClassName),
+                        html.Div(
+                            [
+                                html.Div([
+                                    c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, data.danish_airports[-1]),
+                                ])
+                            ],
+                            className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1",
+                        ),
+                        dcc.Graph(id="traffic_growth"),
+                    ]
+                ),
             ],
-            className="flex-fill p-3",
+            className="flex-fill p-3 d-flex flex-column gap-3",
         ),
     ]
 )
-
 
 @callback(
     Output("traffic_annual", "figure"),
@@ -39,7 +61,7 @@ layout = html.Div(
 )
 def update_annual_traffic(year: int, hide_top_airport: bool):
     annual = build_airport_traffic_for_year(
-        data.traffic_ds, data.danish_airports, int(year)
+        int(year)
     ).reset_index()
 
     if hide_top_airport:
@@ -62,3 +84,66 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
         },
         title=f"Arrivals and departures in {year}",
     )
+
+
+@callback(
+    Output("traffic_growth", "figure"),
+    Input("traffic-growth-airport-filter", "value")
+)
+def update_traffic_growth(airport_code: str):
+    baselineYear = data.year_filter_options[0]
+    baselineValue = 100
+
+    df = build_airport_growth_per_year(airport_code)
+
+    offset = 5
+
+    y_min = df["index"].min() - offset
+    y_max = df["index"].max() + offset
+
+    df["difference"] = df["index"] - baselineValue
+
+    # Create the color category
+    df["direction"] = "Increase"
+    df.loc[df["index"] < baselineValue, "direction"] = "Decrease"
+
+
+    fig = px.bar(
+        df,
+        x="year",
+        y="difference",
+        title="Traffic growth (" + str(baselineYear) + " = 100)",
+        color="direction",
+        color_discrete_map={
+            "Decrease": "#E63F3F",
+            "Increase": "#00BE26"
+        },
+    )
+
+    fig.update_traces(base=baselineValue)
+
+    fig.add_hline(
+        y=baselineValue,
+        line_dash="dash",
+        line_color="black",
+        annotation_text="Baseline = 100"
+    )
+
+    fig.update_layout(
+        yaxis=dict(
+            range=[
+               y_min, y_max
+            ],
+            tickmode="linear",
+            tick0=baselineValue - offset,
+            dtick=5,
+            title="Passenger index"
+        ),
+        xaxis=dict(
+            dtick=1,
+            title="Year"
+        ),
+        dragmode="zoom"
+    )
+
+    return fig
