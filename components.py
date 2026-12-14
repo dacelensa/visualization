@@ -29,7 +29,11 @@ def menu_component() -> html.Div:
         className="d-flex gap-3",
     )
 
-def filter_component(id: str, label: str, options: dict, value: str) -> html.Div:
+def filter_component(id: str, label: str, options: dict|list, value: str) -> html.Div:
+    """
+    Returns an html element with label and dropdown filter.
+    Id = unique identifier for the filter, label = title of the filter, options = avilable options either as a dictionary or as a list, value = default value.
+    """
     return html.Div(
         [
             html.Label(
@@ -52,6 +56,10 @@ def filter_component(id: str, label: str, options: dict, value: str) -> html.Div
 def filter_panel_component(
     showAirportFilter: bool = True, showYearFilter: bool = True
 ) -> html.Div:
+    """
+    Displays panel with all filters.
+    """
+    
     filters = []
 
     if showAirportFilter:

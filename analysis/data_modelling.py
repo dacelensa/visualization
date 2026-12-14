@@ -151,6 +151,9 @@ def build_routes_ds(
     return routes
 
 def build_year_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
+    """
+    Returns a sorted list of year options.
+    """
     year_min = 2014
     year_max = 2024
     traffic_years = traffic_ds["period"].str[:4].astype(int)
@@ -159,4 +162,7 @@ def build_year_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
     )
 
 def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: list[str]) -> dict:
+    """
+    Returns a dictionary of Danish airport options, where key is the airport code and the value is the name of the airport.
+    """
     return airports_ds.loc[danish_airports, "name"].to_dict()
