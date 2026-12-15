@@ -174,6 +174,9 @@ def update_traffic_growth(airport_code: str):
 
     df["difference"] = df["index"] - baselineValue
 
+    # Create labels showing the actual index values
+    df["label"] = df["index"].round().astype(int).astype(str)
+
     # Create the color category
     df["direction"] = "Increase"
     df.loc[df["index"] < baselineValue, "direction"] = "Decrease"
@@ -183,21 +186,41 @@ def update_traffic_growth(airport_code: str):
         df,
         x="year",
         y="difference",
+        text="label",
         title="Traffic growth (" + str(baselineYear) + " = 100)",
         color="direction",
+        labels={"direction": "Growth"},
         color_discrete_map={
             "Decrease": "#E63F3F",
             "Increase": "#00BE26"
         },
+        template="zephyr"
     )
 
-    fig.update_traces(base=baselineValue)
+    fig.update_traces(
+        base=baselineValue,  
+        textposition="outside",
+        textfont=dict(size=12, color="#344054"),
+        cliponaxis=False
+    )
 
     fig.add_hline(
         y=baselineValue,
         line_dash="dash",
-        line_color="black",
-        annotation_text="Baseline = 100"
+        line_color="black"
+    )
+
+    fig.add_annotation(
+        x=0.01,
+        y=0.98,
+        xref="paper",
+        yref="paper",
+        text="Baseline = 100",
+        showarrow=False,
+        xanchor="left",
+        yanchor="top",
+        font=dict(size=11, color="#555555"),
+        bgcolor="white"
     )
 
     fig.update_layout(
@@ -215,6 +238,10 @@ def update_traffic_growth(airport_code: str):
             title="Year"
         ),
         dragmode="zoom"
+    )
+
+    fig.update_xaxes(
+        ticklabelstandoff=10
     )
 
     return fig
