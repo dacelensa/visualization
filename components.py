@@ -16,7 +16,6 @@ def header_component() -> html.Div:
         },
     )
 
-
 def menu_component() -> html.Div:
     link_className = "btn btn-outline-primary"
     return dash.html.Nav(
@@ -29,40 +28,24 @@ def menu_component() -> html.Div:
         className="d-flex gap-3",
     )
 
-# def filter_component(id: str, label: str, options: dict|list, value: str) -> html.Div:
-#     """
-#     Returns an html element with label and dropdown filter.
-#     Id = unique identifier for the filter, label = title of the filter, options = avilable options either as a dictionary or as a list, value = default value.
-#     """
-#     return html.Div(
-#         [
-#             html.Label(
-#                 label,
-#                 htmlFor=id,
-#                 className="fw-semibold",
-#             ),
-#             dcc.Dropdown(
-#                 id=id,
-#                 options=options,
-#                 value=value,
-#                 clearable=False,
-#                 style= {"width": "175px"},
-#                 placeholder=label,
-#             ),
-#         ],
-#         className="d-flex flex-column gap-1",
-#     )
-
 def filter_component(
-        id: str, label: str, options: dict|list, 
-        value: str,  #| int | list | None,
-        multi: bool = False, ##########
-        clearable: bool = False, #############x
+        id: str,
+        label: str,
+        options: dict | list, 
+        value: str | int | list | None,
+        multi: bool = False,
+        clearable: bool = False,
         width: str = "175px",
-        ) -> html.Div:
+    ) -> html.Div:
     """
     Returns an html element with label and dropdown filter.
-    Id = unique identifier for the filter, label = title of the filter, options = avilable options either as a dictionary or as a list, value = default value.
+    Id = unique identifier for the filter
+    Label = title of the filter
+    Options = available options either as a dictionary or as a list
+    Value = default value
+    Multi = enables multiple values selected
+    Clearable = enables user to clear the value
+    Width = filter width
     """
     return html.Div(
         [
@@ -75,8 +58,8 @@ def filter_component(
                 id=id,
                 options=options,
                 value=value,
-                multi= multi, ##########
-                clearable=clearable, ########x
+                multi=multi,
+                clearable=clearable,
                 style= {"width": width},
                 placeholder=label,
             ),
