@@ -6,3 +6,4 @@ dash-bootstrap-components
 plotly
 requests
 haversine
+dash_bootstrap_templates

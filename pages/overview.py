@@ -6,6 +6,9 @@ import plotly.express as px
 import dash_bootstrap_components as dbc
 import components as c
 import pandas as pd
+from dash_bootstrap_templates import load_figure_template
+
+load_figure_template("zephyr")
 
 titleClassName = "fw-bold fs-3 mb-2"
 
@@ -95,20 +98,63 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
 
     annual["airport"] = annual["airport_code"].map(data.airports["name"])
 
-    return px.bar(
+    # Identify airports with no traffic
+    no_data_airports = (
+        annual.groupby("airport")["passengers"]
+        .sum()
+    )
+    no_data_airports = no_data_airports[no_data_airports == 0].index
+
+    # Hide individual labels
+    annual["label"] = annual["passengers"].apply(
+        lambda x: "" if x == 0 else f"{x:,.0f}"
+    )
+
+    fig = px.bar(
         annual,
         x="passengers",
         y="airport",
         color="direction",
         barmode="group",
         category_orders={"direction": ["Arrivals", "Departures"]},
+        color_discrete_map={
+            "Arrivals": "#3775E7",
+            "Departures": "#F07A35"
+        },
         labels={
             "airport": "Airport",
             "passengers": "Passengers",
             "direction": "Direction",
         },
+        text = "label",
         title=f"Arrivals and departures in {year}",
+        template="zephyr"
     )
+    fig.update_traces(
+        textposition="outside",
+        textfont=dict(
+            size=13,
+            color="#344054"
+        ),
+        cliponaxis=False,
+        marker_line_width=0
+    )
+     # Add one "No data" label per airport
+    for airport in no_data_airports:
+        fig.add_annotation(
+            x=0,
+            y=airport,
+            text="No data",
+            showarrow=False,
+            xanchor="left",
+            xshift=5,
+            font=dict(
+                size=12,
+                color="#98A2B3"
+            )
+        )
+        
+    return fig
 
 
 @callback(
