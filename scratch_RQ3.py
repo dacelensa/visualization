@@ -4,6 +4,10 @@ import pandas as pd
 import plotly.express as px
 import data
 
+"""
+check tables in data.py
+"""
+
 # # ### traffic_data
 # # print(data.traffic_data.keys())
 # # print(list(data.traffic_data.values())[:5]) # Dictionary, not df, needs slicing to display first 5 items
@@ -29,41 +33,46 @@ import data
 # print("danish_airports")
 # print(data.danish_airports)
 
+"""
+Test functions
+"""
 
-# ### create routes table -- distance between airports (A to B, and B to A are separate rows)
-# from haversine import haversine_vector, Unit
-# import numpy as np
+from analysis.RQ3 import build_route_seasonality
 
-# def build_routes_ds(
-#         traffic_ds: pd.DataFrame, 
-#         airports: pd.DataFrame
-#         ) -> pd.DataFrame:
-#     routes = traffic_ds[["from_code", "to_code"]].drop_duplicates().reset_index(drop=True)
-#     coordinates = airports.reset_index()[["latitude", "longitude", "code"]]
-#     routes = routes.merge(coordinates.rename(columns={
-#         "latitude": "from_latitude", 
-#         "longitude": "from_longitude"}), 
-#         left_on="from_code", 
-#         right_on="code", 
-#         how="left").drop(columns=["code"])
-#     ### add destination coordinates
-#     routes = routes.merge(coordinates.rename(columns={
-#         "latitude": "to_latitude", 
-#         "longitude": "to_longitude"}), 
-#         left_on="to_code",
-#         right_on="code",
-#         how="left").drop(columns=["code"])
+all_months = build_route_seasonality(data.traffic_ds, data.danish_airports, 2021, 2024)
+spring = build_route_seasonality(data.traffic_ds, data.danish_airports, 2020, 2024, [3, 4, 5])
 
-#     ### drop rows with missing coordinates
-#     routes = routes.dropna(subset=["from_latitude", "from_longitude", "to_latitude", "to_longitude"]).reset_index(drop=True)
 
-#     ### add distance column
-#     routes["distance_km"] = haversine_vector(
-#         routes[["from_latitude", "from_longitude"]].to_numpy(),
-#         routes[["to_latitude", "to_longitude"]].to_numpy(),
-#         Unit.KILOMETERS)
-#     return routes
 
-### Use
-routes_ds = data.routes
-print(routes_ds.head(5))
+#### create scatterplot with distance on y axis, danish airport on x axis, plot routes
+# def build_seasonality_scatterplot(
+#         routes_ds: pd.DataFrame,
+#         airports: pd.DataFrame,
+#         danish_airports: list[str],
+# ) -> px.scatter:
+#     # Filter routes for Danish airports
+#     filtered_routes = routes_ds[routes_ds["from_code"].isin(danish_airports)]
+
+#     # Merge with airports DataFrame to get airport names
+#     merged_routes = filtered_routes.merge(
+#         airports[["name", "latitude", "longitude"]],
+#         left_on="from_code",
+#         right_index=True,
+#         how="left",
+#     )
+
+#     # Create scatter plot
+#     fig = px.scatter(
+#         merged_routes,
+#         x="name",
+#         y="distance_km",
+#         color="to_code",
+#         hover_data=["from_code", "to_code", "distance_km"],
+#         labels={"name": "Danish Airport", "distance_km": "Distance (km)", "to_code": "Destination Airport"},
+#         title="Routes from Danish Airports with Distance",
+#     )
+
+#     return fig
+
+# fig = build_seasonality_scatterplot(data.routes, data.airports, data.danish_airports)
+# # fig.show()
