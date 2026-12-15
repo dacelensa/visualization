@@ -18,7 +18,7 @@ danish_airports = dm.build_danish_airports_ds(airports)
 
 traffic_ds = dm.build_traffic_ds(traffic_data)
 
-routes = dm.build_routes_ds(traffic_ds, airports)
+routes = dm.build_route_dist_ds(traffic_ds, airports)
 
 # Filter options
 year_filter_options = dm.build_year_filter_options(traffic_ds)

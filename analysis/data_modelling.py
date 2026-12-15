@@ -117,12 +117,12 @@ def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
     return observations.set_index(["from_code", "to_code"], drop=False).sort_index()
 
 
-def build_routes_ds(
+def build_route_dist_ds(
         traffic_ds: pd.DataFrame, 
         airports: pd.DataFrame
         ) -> pd.DataFrame:
     """
-    Returns one row per route and calculates the distance between airports (A to B, and B to A are separate rows)
+    Returns one row per route and calculates the distance between airports
     """
     routes = traffic_ds[["from_code", "to_code"]].drop_duplicates().reset_index(drop=True)
     coordinates = airports.reset_index()[["latitude", "longitude", "code"]]
@@ -161,10 +161,89 @@ def build_year_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
         traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
     )
 
+# ############# Zita
+# def build_month_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
+#     """
+#     Returns a sorted list of month options.
+#     """
+#     traffic_months = traffic_ds["period"].str[5:7].astype(int)
+#     return sorted(
+#         traffic_months.unique().tolist()
+#         )
+# ##############
+
 def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: list[str]) -> dict:
     """
     Returns a dictionary of Danish airport options, where key is the airport code and the value is the name of the airport.
     """
     return airports_ds.loc[danish_airports, "name"].sort_values().to_dict()
 
+##################### Zita
+def build_route_seasonality_ds(
+    traffic_ds: pd.DataFrame,
+    airport_from: list[str], # takes only routes from these airports into account
+    start_year: int | None = None,
+    end_year: int | None = None,
+    months: list[int] | None = None
+) -> pd.DataFrame:
+    """
+    Calculate seasonality idx based on the selected period per route
 
+    Seasonality index = st.dev / mean) of monthly passengers per route.
+    start_year / end_year / months = None means all available data.
+    If a period is selected, months without a report count as 0.
+    If not, only months with reported data are used.
+    Returns one row per (from_code, to_code) with one index column per measure,
+    plus the average monthly passengers (total measure) for shading.
+    """
+    ### Take only filtered months into account, and fill missing months with 0 if start_year or end_year is specified
+    fill_missing_months = start_year is not None or end_year is not None 
+    if start_year is None:
+        start_year = int(traffic_ds["period"].min()[:4])
+    if end_year is None:
+        end_year = int(traffic_ds["period"].max()[:4])
+    if not months:
+        months = list(range(1, 13))
+
+    ### Create list of periods to filter on
+    periods = [
+        f"{year}-{month:02d}"
+        for year in range(start_year, end_year + 1)
+        for month in months
+    ]
+    # print(f"Filtering traffic_ds for periods: {periods}")
+
+    ### Filter traffic_ds for selected periods, entry airports, and measures
+    selected = (
+        traffic_ds["period"].isin(periods)
+        & traffic_ds["from_code"].isin(airport_from)
+        & traffic_ds["measure"].eq("PAS_BRD") 
+    )
+    ###Keep only relevant columns
+    rows = traffic_ds.loc[
+        selected, ["from_code", "to_code", "period", "passengers"]
+    ].reset_index(drop=True)
+    # print(f"Filtered traffic_ds has {len(rows)} rows for {len(rows[['from_code', 'to_code']].drop_duplicates())} unique routes.")
+    # print(f"Filtered traffic_ds head: \n{rows.head(5)}")
+
+    ### Pivot table -- one row per route, one column per measure and period, fill missing months with 0
+    monthly = rows.pivot_table(
+        index=["from_code", "to_code"],
+        columns=["period"],
+        values="passengers",
+        aggfunc="sum",
+    ).reindex(columns=periods)
+    if fill_missing_months:
+        monthly = monthly.fillna(0)
+    # print(f"monthly:\n {monthly.head(5)}")
+    
+    mean = monthly.mean(axis=1)
+    route_seasonality = pd.DataFrame(
+        {
+            "avg_monthly_passengers": mean,
+            "seasonality_index": monthly.std(axis=1, ddof=0) / mean.where(mean.gt(0)),
+        }
+    ).reset_index()
+    
+    # print(f"route_seasonality:\n {route_seasonality.head(5)}")
+    return route_seasonality
