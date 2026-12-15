@@ -1,5 +1,6 @@
 from dash import html, register_page, callback, Input, Output, dcc
 from analysis.RQ1 import build_airport_traffic_for_year, build_airport_growth_per_year
+from analysis.RQ3 import build_seasonality_scatter
 import data
 import plotly.express as px
 import dash_bootstrap_components as dbc
@@ -46,6 +47,25 @@ layout = html.Div(
                             className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1",
                         ),
                         dcc.Graph(id="traffic_growth"),
+                    ]
+                ),
+                # Seasonality vs. distance
+                html.Div(
+                    [
+                        html.H2("Seasonality and distance", className=titleClassName),
+                        html.Div(
+                            [
+                                c.filter_component("seasonality-start-year-filter", "From year", data.year_filter_options, data.year_filter_options[-1]),
+                                c.filter_component("seasonality-end-year-filter", "To year", data.year_filter_options, data.year_filter_options[-1]),
+                                c.filter_component("seasonality-month-filter", "Months (empty = all)", data.month_filter_options, [],
+                                    multi=True,
+                                    clearable=True,
+                                    width="350px",
+                                ),
+                            ],
+                            className="d-flex flex-row gap-4 align-items-end justify-content-start flex-nowrap border-1",
+                        ),
+                        dcc.Graph(id="seasonality_scatter"),
                     ]
                 ),
             ],
@@ -147,3 +167,23 @@ def update_traffic_growth(airport_code: str):
     )
 
     return fig
+
+@callback(
+    Output("seasonality_scatter", "figure"),
+    Input("seasonality-start-year-filter", "value"),
+    Input("seasonality-end-year-filter", "value"),
+    Input("seasonality-month-filter", "value"),
+)
+def update_seasonality_scatter(start_year: int, end_year: int, months: list[int] | None):
+    # If the user picks a start year after the end year, swap them
+    start_year, end_year = sorted((int(start_year), int(end_year)))
+
+    return build_seasonality_scatter(
+        data.traffic_ds,
+        data.routes,
+        data.airports,
+        data.danish_airports,
+        start_year=start_year,
+        end_year=end_year,
+        months=months or None,  # empty selection = all months
+    )

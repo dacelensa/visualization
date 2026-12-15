@@ -29,7 +29,37 @@ def menu_component() -> html.Div:
         className="d-flex gap-3",
     )
 
-def filter_component(id: str, label: str, options: dict|list, value: str) -> html.Div:
+# def filter_component(id: str, label: str, options: dict|list, value: str) -> html.Div:
+#     """
+#     Returns an html element with label and dropdown filter.
+#     Id = unique identifier for the filter, label = title of the filter, options = avilable options either as a dictionary or as a list, value = default value.
+#     """
+#     return html.Div(
+#         [
+#             html.Label(
+#                 label,
+#                 htmlFor=id,
+#                 className="fw-semibold",
+#             ),
+#             dcc.Dropdown(
+#                 id=id,
+#                 options=options,
+#                 value=value,
+#                 clearable=False,
+#                 style= {"width": "175px"},
+#                 placeholder=label,
+#             ),
+#         ],
+#         className="d-flex flex-column gap-1",
+#     )
+
+def filter_component(
+        id: str, label: str, options: dict|list, 
+        value: str,  #| int | list | None,
+        multi: bool = False, ##########
+        clearable: bool = False, #############x
+        width: str = "175px",
+        ) -> html.Div:
     """
     Returns an html element with label and dropdown filter.
     Id = unique identifier for the filter, label = title of the filter, options = avilable options either as a dictionary or as a list, value = default value.
@@ -45,8 +75,9 @@ def filter_component(id: str, label: str, options: dict|list, value: str) -> htm
                 id=id,
                 options=options,
                 value=value,
-                clearable=False,
-                style= {"width": "175px"},
+                multi= multi, ##########
+                clearable=clearable, ########x
+                style= {"width": width},
                 placeholder=label,
             ),
         ],

@@ -22,5 +22,6 @@ routes = dm.build_route_dist_ds(traffic_ds, airports)
 
 # Filter options
 year_filter_options = dm.build_year_filter_options(traffic_ds)
+month_filter_options = dm.build_month_filter_options(traffic_ds)
 danish_airports_filter_options = dm.build_airport_filter_options(airports, danish_airports)
 # Usage: Dictionary where key is airport code and value is airport name

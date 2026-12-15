@@ -128,16 +128,16 @@ def build_year_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
         traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
     )
 
-# ############# not yet implemented in dash
-# def build_month_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
-#     """
-#     Returns a sorted list of month options.
-#     """
-#     traffic_months = traffic_ds["period"].str[5:7].astype(int)
-#     return sorted(
-#         traffic_months.unique().tolist()
-#         )
-# ##############
+############# not yet implemented in dash
+def build_month_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
+    """
+    Returns a sorted list of month options.
+    """
+    traffic_months = traffic_ds["period"].str[5:7].astype(int)
+    return sorted(
+        traffic_months.unique().tolist()
+        )
+##############
 
 def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: list[str]) -> dict:
     """

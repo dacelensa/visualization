@@ -3,19 +3,8 @@
 import pandas as pd
 import numpy as np
 import plotly.express as px
-import plotly.graph_objects as go
-from plotly.colors import sample_colorscale
 
-import data_modelling as dm
-
-symbols = [
-    "circle", 
-    "square", 
-    "diamond",
-    "cross", 
-    "hexagon",
-    "tirangle-up",
-    "triangle-down"]
+from analysis import data_modelling as dm
 
 symbols = [
     "circle", 
@@ -36,10 +25,16 @@ def build_seasonality_scatter(
     months: list[int] | None = None,
     ):
     df = dm.build_merged_distance_seasonality_ds(
-        traffic_ds,
-        routes, 
-        airports, danish_airports, start_year, end_year
-    )
+        traffic_ds, routes, airports, danish_airports, 
+        start_year=start_year,
+        end_year=end_year,
+        months=months
+        )
+    ###############???????
+    if df.empty:
+        return px.scatter(title="No routes found for the selected period")
+    ###############???????
+
     df["log_passengers"] = np.log10(df["avg_monthly_passengers"].clip(lower=1))
     fig = px.scatter(
         df,
