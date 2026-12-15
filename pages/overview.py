@@ -18,38 +18,26 @@ layout = html.Div(
         html.Div(
             [
                 # Annual traffic
-                html.Div(
-                    [
-                        html.H2("Annual passenger traffic", className=titleClassName),
-                        html.Div(
-                            [
-                                html.Div([
-                                    c.filter_component("arrivals-departures-year-filter", "Year", data.year_filter_options, data.year_filter_options[-1]),
-                                ]),
-                                dbc.Switch(
-                                    id="hide-top-airport",
-                                    label="Hide busiest airport/Copenhagen airport",
-                                    value=False,
-                                ),
-                            ],
-                            className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1",
+                c.section_component(
+                    "annual_passenger_traffic_section",
+                    "Annual passenger traffic", 
+                    content=dcc.Graph(id="traffic_annual"),
+                    filters=[
+                        c.filter_component("arrivals-departures-year-filter", "Year", data.year_filter_options, data.year_filter_options[-1]),
+                        dbc.Switch(
+                            id="hide-top-airport",
+                            label="Hide busiest airport/Copenhagen airport",
+                            value=False,
                         ),
-                        dcc.Graph(id="traffic_annual"),
                     ]
                 ),
                 # Traffic growth
-                html.Div(
-                    [
-                        html.H2("Traffic growth", className=titleClassName),
-                        html.Div(
-                            [
-                                html.Div([
-                                    c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, data.danish_airports[-1]),
-                                ])
-                            ],
-                            className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1",
-                        ),
-                        dcc.Graph(id="traffic_growth"),
+                c.section_component(
+                    "traffic_growth_section",
+                    "Traffic growth", 
+                    content=dcc.Graph(id="traffic_growth"),
+                    filters=[
+                        c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, data.danish_airports[-1]),
                     ]
                 ),
                 # Seasonality vs. distance

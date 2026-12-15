@@ -28,6 +28,32 @@ def menu_component() -> html.Div:
         className="d-flex gap-3",
     )
 
+def section_component(
+    id:str, title:str, content, filters=None, footer=None
+):
+    section_content = [
+        html.H2(title, className="fw-bold fs-3 mb-2")
+    ]
+
+    if filters is not None:
+        section_content.append(
+            html.Div(filters, className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1")
+        )
+
+    section_content.append(
+        html.Div(content),
+    )
+
+    if footer is not None:
+        section_content.append(
+            html.Footer(footer)
+        )
+    
+    return html.Section(
+        section_content,
+        id=id
+    )
+
 def filter_component(
         id: str,
         label: str,
