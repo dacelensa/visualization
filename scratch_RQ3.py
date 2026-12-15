@@ -1,78 +1,24 @@
+# load --> model --> data --> RQ1, 2, 3, 4 -->
+# pages(overview)--> components (dash layout) + main (dash app)
+
 from networkx import display
-import pandas as pd
 import pandas as pd
 import plotly.express as px
 import data
-
-"""
-check tables in data.py
-"""
-
-# # ### traffic_data
-# # print(data.traffic_data.keys())
-# # print(list(data.traffic_data.values())[:5]) # Dictionary, not df, needs slicing to display first 5 items
-
-# # ### traffic_ds
-# print("traffic_ds")
-# print(data.traffic_ds.head(5))
-# ### from_code to_code  eurostat_key     period  measure  passengers from_code to_code
-# ### EKAH      EGSS     DK_EKAH_UK_EGSS  2004-01  PAS_BRD        9384      EKAH    EGSS
-
-# ### airport_data
-# print("airport_data")
-# print(data.airport_data.head(5))
-
-# ### airports
-# print("airports")
-# print(data.airports.head(5))
-# # print(data.airports.index.name)
-# ### code name                                 latitude  longitude country
-# ### BGSF Kangerlussuaq International Airport  67.010446 -50.715294      GL
-
-# ### danish_airports
-# print("danish_airports")
-# print(data.danish_airports)
+from haversine import haversine_vector, Unit
+import numpy as np
+from analysis import data_modelling as dm
 
 """
 Test functions
 """
 
-from analysis.RQ3 import build_route_seasonality
-
-all_months = build_route_seasonality(data.traffic_ds, data.danish_airports, 2021, 2024)
-spring = build_route_seasonality(data.traffic_ds, data.danish_airports, 2020, 2024, [3, 4, 5])
-
-
-
-#### create scatterplot with distance on y axis, danish airport on x axis, plot routes
-# def build_seasonality_scatterplot(
-#         routes_ds: pd.DataFrame,
-#         airports: pd.DataFrame,
-#         danish_airports: list[str],
-# ) -> px.scatter:
-#     # Filter routes for Danish airports
-#     filtered_routes = routes_ds[routes_ds["from_code"].isin(danish_airports)]
-
-#     # Merge with airports DataFrame to get airport names
-#     merged_routes = filtered_routes.merge(
-#         airports[["name", "latitude", "longitude"]],
-#         left_on="from_code",
-#         right_index=True,
-#         how="left",
-#     )
-
-#     # Create scatter plot
-#     fig = px.scatter(
-#         merged_routes,
-#         x="name",
-#         y="distance_km",
-#         color="to_code",
-#         hover_data=["from_code", "to_code", "distance_km"],
-#         labels={"name": "Danish Airport", "distance_km": "Distance (km)", "to_code": "Destination Airport"},
-#         title="Routes from Danish Airports with Distance",
-#     )
-
-#     return fig
-
-# fig = build_seasonality_scatterplot(data.routes, data.airports, data.danish_airports)
-# # fig.show()
+routes_with_distances = data.routes
+# print(routes_with_distances.head(5))
+route_seasonality = dm.build_route_seasonality_ds(data.traffic_ds, data.danish_airports)
+route_seasonality2 = dm.build_route_seasonality_ds(data.traffic_ds, data.danish_airports, 2010, 2015)
+route_seasonality3 = dm.build_route_seasonality_ds(data.traffic_ds, data.danish_airports, 2014, 2015, [1, 2, 12]) 
+# print(route_seasonality.head(5))
+# print(route_seasonality2.head(5))
+# print(route_seasonality3.head(5))
+# print(f"danish airports: {data.danish_airports}")

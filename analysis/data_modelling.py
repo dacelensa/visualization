@@ -185,7 +185,8 @@ def build_route_seasonality_ds(
     airport_from: list[str], # takes only routes from these airports into account
     start_year: int | None = None,
     end_year: int | None = None,
-    months: list[int] | None = None
+    months: list[int] | None = None,
+    hide_busiest_airport: bool = False,
 ) -> pd.DataFrame:
     """
     Calculate seasonality idx based on the selected period per route
@@ -220,9 +221,19 @@ def build_route_seasonality_ds(
         & traffic_ds["from_code"].isin(airport_from)
         & traffic_ds["measure"].eq("PAS_BRD") 
     )
+
+    filtered_traffic = traffic_ds.loc[selected].copy().reset_index(drop=True)
+    if hide_busiest_airport:
+        totals = filtered_traffic.groupby("from_code")["passengers"].sum()
+        if not totals.empty:
+            busiest_airport = totals.idxmax()
+            filtered_traffic = filtered_traffic.loc[
+                filtered_traffic["from_code"] != busiest_airport
+            ]
+
     ###Keep only relevant columns
-    rows = traffic_ds.loc[
-        selected, ["from_code", "to_code", "period", "passengers"]
+    rows = filtered_traffic[
+        ["from_code", "to_code", "period", "passengers"]
     ].reset_index(drop=True)
     # print(f"Filtered traffic_ds has {len(rows)} rows for {len(rows[['from_code', 'to_code']].drop_duplicates())} unique routes.")
     # print(f"Filtered traffic_ds head: \n{rows.head(5)}")
@@ -258,6 +269,8 @@ def build_merged_distance_seasonality_ds(
     start_year: int | None = None,
     end_year: int | None = None,
     months: list[int] | None = None,
+    hide_busiest_airport: bool = False,
+
     ):
     ### For each route, calc seasonality for the user-selected time period
     seasonality = build_route_seasonality_ds(
@@ -265,7 +278,8 @@ def build_merged_distance_seasonality_ds(
         airport_from=danish_airports,
         start_year=start_year,
         end_year=end_year,
-        months=months
+        months=months,
+        hide_busiest_airport=hide_busiest_airport
     )
     ### For each route, add distance info
     merged_df = seasonality.merge(

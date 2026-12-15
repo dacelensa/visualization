@@ -23,12 +23,14 @@ def build_seasonality_scatter(
     start_year: int | None = None,
     end_year: int | None = None,
     months: list[int] | None = None,
+    hide_busiest_airport: bool = False
     ):
     df = dm.build_merged_distance_seasonality_ds(
         traffic_ds, routes, airports, danish_airports, 
         start_year=start_year,
         end_year=end_year,
-        months=months
+        months=months,
+        hide_busiest_airport=hide_busiest_airport,
         )
     ###############???????
     if df.empty:
