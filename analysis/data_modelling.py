@@ -117,6 +117,35 @@ def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
     return observations.set_index(["from_code", "to_code"], drop=False).sort_index()
 
 
+def build_year_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
+    """
+    Returns a sorted list of year options.
+    """
+    year_min = 2014
+    year_max = 2024
+    traffic_years = traffic_ds["period"].str[:4].astype(int)
+    return sorted(
+        traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
+    )
+
+# ############# not yet implemented in dash
+# def build_month_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
+#     """
+#     Returns a sorted list of month options.
+#     """
+#     traffic_months = traffic_ds["period"].str[5:7].astype(int)
+#     return sorted(
+#         traffic_months.unique().tolist()
+#         )
+# ##############
+
+def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: list[str]) -> dict:
+    """
+    Returns a dictionary of Danish airport options, where key is the airport code and the value is the name of the airport.
+    """
+    return airports_ds.loc[danish_airports, "name"].sort_values().to_dict()
+
+##################### beginning of Zita
 def build_route_dist_ds(
         traffic_ds: pd.DataFrame, 
         airports: pd.DataFrame
@@ -150,35 +179,7 @@ def build_route_dist_ds(
         Unit.KILOMETERS)
     return routes
 
-def build_year_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
-    """
-    Returns a sorted list of year options.
-    """
-    year_min = 2014
-    year_max = 2024
-    traffic_years = traffic_ds["period"].str[:4].astype(int)
-    return sorted(
-        traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
-    )
 
-# ############# Zita
-# def build_month_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
-#     """
-#     Returns a sorted list of month options.
-#     """
-#     traffic_months = traffic_ds["period"].str[5:7].astype(int)
-#     return sorted(
-#         traffic_months.unique().tolist()
-#         )
-# ##############
-
-def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: list[str]) -> dict:
-    """
-    Returns a dictionary of Danish airport options, where key is the airport code and the value is the name of the airport.
-    """
-    return airports_ds.loc[danish_airports, "name"].sort_values().to_dict()
-
-##################### Zita
 def build_route_seasonality_ds(
     traffic_ds: pd.DataFrame,
     airport_from: list[str], # takes only routes from these airports into account
@@ -247,3 +248,37 @@ def build_route_seasonality_ds(
     
     # print(f"route_seasonality:\n {route_seasonality.head(5)}")
     return route_seasonality
+
+
+def build_merged_distance_seasonality_ds(
+    traffic_ds: pd.DataFrame,
+    routes: pd.DataFrame,
+    airports: pd.DataFrame,
+    danish_airports: list[str],
+    start_year: int | None = None,
+    end_year: int | None = None,
+    months: list[int] | None = None,
+    ):
+    ### For each route, calc seasonality for the user-selected time period
+    seasonality = build_route_seasonality_ds(
+        traffic_ds,
+        airport_from=danish_airports,
+        start_year=start_year,
+        end_year=end_year,
+        months=months
+    )
+    ### For each route, add distance info
+    merged_df = seasonality.merge(
+        routes[["from_code", "to_code", "distance_km"]],
+        on=["from_code", "to_code"],
+        how="inner",
+    )
+    # print(merged_df.head(5))
+
+    merged_df["origin"] = merged_df["from_code"].map(airports["name"])
+    merged_df["destination"] = merged_df["to_code"].map(airports["name"])
+    merged_df = merged_df.sort_values("avg_monthly_passengers")
+
+    return merged_df
+
+########################### end of Zita's
