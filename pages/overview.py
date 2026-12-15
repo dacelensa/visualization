@@ -35,9 +35,13 @@ layout = html.Div(
                 c.section_component(
                     "traffic_growth_section",
                     "Traffic growth", 
-                    content=dcc.Graph(id="traffic_growth"),
+                    content=html.Div(id="traffic_growth_graphs", style={
+                        "display": "grid",
+                        "gap": "16px",
+                        "grid-template-columns": "repeat(auto-fit, minmax(min(700px, 100%), 1fr))"
+                    }),
                     filters=[
-                        c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, data.danish_airports[-1]),
+                        c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, ['EKBI', 'EKYT', 'EKAH', 'EKCH'], multi=True),
                     ]
                 ),
                 # Seasonality vs. distance
@@ -146,93 +150,115 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
 
 
 @callback(
-    Output("traffic_growth", "figure"),
+    Output("traffic_growth_graphs", "children"),
     Input("traffic-growth-airport-filter", "value")
 )
-def update_traffic_growth(airport_code: str):
+def update_traffic_growth(airport_codes: list[str]):
+    print(airport_codes)
+    if not airport_codes:
+        return []
+    
+    graphs = []
+    dfs = {}
+
+    offset = 5
     baselineYear = data.year_filter_options[0]
     baselineValue = 100
 
-    df = build_airport_growth_per_year(airport_code)
+    y_min = 100000
+    y_max = -100000
 
-    offset = 5
+    for airport_code in airport_codes:
+        df = build_airport_growth_per_year(airport_code)
+        dfs[airport_code] = df
 
-    y_min = df["index"].min() - offset
-    y_max = df["index"].max() + offset
+        min = df["index"].min() - offset
+        if min < y_min:
+            y_min = min
+        max = df["index"].max() + offset
+        if max > y_max:
+            y_max = max
 
-    df["difference"] = df["index"] - baselineValue
+    for airport_code in airport_codes:
+        df = dfs[airport_code]
+        airport = data.airports.loc[airport_code, "name"]
 
-    # Create labels showing the actual index values
-    df["label"] = df["index"].round().astype(int).astype(str)
+        df["difference"] = df["index"] - baselineValue
 
-    # Create the color category
-    df["direction"] = "Increase"
-    df.loc[df["index"] < baselineValue, "direction"] = "Decrease"
+        # Create labels showing the actual index values
+        df["label"] = df["index"].round().astype(int).astype(str)
+
+        # Create the color category
+        df["direction"] = "Increase"
+        df.loc[df["index"] < baselineValue, "direction"] = "Decrease"
 
 
-    fig = px.bar(
-        df,
-        x="year",
-        y="difference",
-        text="label",
-        title="Traffic growth (" + str(baselineYear) + " = 100)",
-        color="direction",
-        labels={"direction": "Growth"},
-        color_discrete_map={
-            "Decrease": "#E63F3F",
-            "Increase": "#00BE26"
-        },
-        template="zephyr"
-    )
+        fig = px.bar(
+            df,
+            x="year",
+            y="difference",
+            text="label",
+            title=airport,
+            color="direction",
+            labels={"direction": "Growth"},
+            color_discrete_map={
+                "Decrease": "#E63F3F",
+                "Increase": "#00BE26"
+            },
+            template="zephyr"
+        )
 
-    fig.update_traces(
-        base=baselineValue,  
-        textposition="outside",
-        textfont=dict(size=12, color="#344054"),
-        cliponaxis=False
-    )
+        fig.update_traces(
+            base=baselineValue,  
+            textposition="outside",
+            textfont=dict(size=12, color="#344054"),
+            cliponaxis=False
+        )
 
-    fig.add_hline(
-        y=baselineValue,
-        line_dash="dash",
-        line_color="black"
-    )
+        fig.add_hline(
+            y=baselineValue,
+            line_dash="dash",
+            line_color="black"
+        )
 
-    fig.add_annotation(
-        x=0.01,
-        y=0.98,
-        xref="paper",
-        yref="paper",
-        text="Baseline = 100",
-        showarrow=False,
-        xanchor="left",
-        yanchor="top",
-        font=dict(size=11, color="#555555"),
-        bgcolor="white"
-    )
+        fig.add_annotation(
+            x=0.01,
+            y=0.98,
+            xref="paper",
+            yref="paper",
+            text="Baseline = 100",
+            showarrow=False,
+            xanchor="left",
+            yanchor="top",
+            font=dict(size=11, color="#555555"),
+            bgcolor="white"
+        )
 
-    fig.update_layout(
-        yaxis=dict(
-            range=[
-               y_min, y_max
-            ],
-            tickmode="linear",
-            tick0=baselineValue - offset,
-            dtick=5,
-            title="Passenger index"
-        ),
-        xaxis=dict(
-            dtick=1,
-            title="Year"
-        ),
-        dragmode="zoom"
-    )
+        fig.update_layout(
+            yaxis=dict(
+                range=[
+                y_min, y_max
+                ],
+                tickmode="linear",
+                tick0=baselineValue - offset,
+                dtick=5,
+                title="Passenger index"
+            ),
+            xaxis=dict(
+                dtick=1,
+                title="Year"
+            ),
+            dragmode="zoom"
+        )
 
-    fig.update_xaxes(
-        ticklabelstandoff=10
-    )
+        fig.update_xaxes(
+            ticklabelstandoff=10
+        )
 
-    return fig
+        graph = dcc.Graph(figure=fig)
+        graphs.append(graph)
+
+    return graphs
 
 ### RQ3 seasonality & 
 @callback(
