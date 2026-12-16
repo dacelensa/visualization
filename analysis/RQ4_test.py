@@ -219,12 +219,25 @@ sector_width = 360 / len(departures)
 polar_data["angle"] = 0.0
 #loop through the airports
 for i, airport in enumerate(departures):
+
     mask = polar_data["departure_code"] == airport
-    polar_data.loc[mask, "angle"] = np.linspace(
-        i * sector_width,
-        (i + 1) * sector_width,
-        mask.sum() + 2
-    )[1:-1]
+
+    # Calculate the start and end of the sector
+    start_angle = i * sector_width
+    end_angle = start_angle + sector_width
+
+    # Count the number of routes
+    number_of_routes = mask.sum()
+
+    # Generate evenly spaced angles
+    angles = np.linspace(
+        start_angle,
+        end_angle,
+        number_of_routes + 2
+    )
+
+    # Remove the sector boundaries
+    angles = angles[1:-1]
 
 print(polar_data[["departure_code", "display_name", "angle"]])
 
@@ -239,3 +252,11 @@ sector_fig = px.scatter_polar(
 )
 
 sector_fig.show()
+
+# Polar coordinates and evenly spaced angles inspiration:
+# https://plotly.com/blog/polar-chart-guide/
+
+# NumPy linspace documentation:
+# https://numpy.org/doc/stable/reference/generated/numpy.linspace.html
+
+# The sector based layout was customized
