@@ -3,6 +3,7 @@ import pandas as pd
 from data import traffic_ds, airports, danish_airports, routes
 from haversine import haversine, Unit
 import plotly.express as px
+import numpy as np
 #run with: python -m analysis.RQ4_test
 
 #print(traffic_ds.head())
@@ -208,3 +209,33 @@ polar_fig = px.scatter_polar(
 )
 polar_fig.show()
 
+polar_data = result.copy()
+
+#get unique values from the column
+departures = polar_data["departure_code"].unique()
+
+sector_width = 360 / len(departures)
+#new col for angles
+polar_data["angle"] = 0.0
+#loop through the airports
+for i, airport in enumerate(departures):
+    mask = polar_data["departure_code"] == airport
+    polar_data.loc[mask, "angle"] = np.linspace(
+        i * sector_width,
+        (i + 1) * sector_width,
+        mask.sum() + 2
+    )[1:-1]
+
+print(polar_data[["departure_code", "display_name", "angle"]])
+
+sector_fig = px.scatter_polar(
+    polar_data,
+    r="distance_from_destination",
+    theta="angle",
+    size="passengers",
+    color="departure_code",
+    hover_name="display_name",
+    size_max=35
+)
+
+sector_fig.show()
