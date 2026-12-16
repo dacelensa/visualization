@@ -128,7 +128,6 @@ def build_year_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
         traffic_years[traffic_years.between(year_min, year_max)].unique().tolist()
     )
 
-############# not yet implemented in dash
 def build_month_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
     """
     Returns a sorted list of month options.
@@ -137,13 +136,21 @@ def build_month_filter_options(traffic_ds: pd.DataFrame) -> list[int]:
     return sorted(
         traffic_months.unique().tolist()
         )
-##############
 
 def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: list[str]) -> dict:
     """
     Returns a dictionary of Danish airport options, where key is the airport code and the value is the name of the airport.
     """
     return airports_ds.loc[danish_airports, "name"].sort_values().to_dict()
+
+def build_destination_options(traffic_ds: pd.DataFrame, airports_ds: pd.DataFrame, origin_airports: list[str]) -> list[dict]:
+    """
+    Options for a destination filter: every airport that has a route from one of the origin_airports.
+    Label = airport name, value = airport code.
+    """
+    codes = traffic_ds.loc[traffic_ds["from_code"].isin(origin_airports), "to_code"].dropna().unique()
+    
+    return sorted(airports_ds["name"].reindex(codes).dropna().sort_values().to_dict())
 
 ##################### beginning of Zita
 def build_route_dist_ds(
@@ -178,7 +185,6 @@ def build_route_dist_ds(
         routes[["to_latitude", "to_longitude"]].to_numpy(),
         Unit.KILOMETERS)
     return routes
-
 
 def build_route_seasonality_ds(
     traffic_ds: pd.DataFrame,
@@ -260,7 +266,7 @@ def build_route_seasonality_ds(
     # print(f"route_seasonality:\n {route_seasonality.head(5)}")
     return route_seasonality
 
-
+#%% ### DS for seasonality (scatterplot)
 def build_merged_distance_seasonality_ds(
     traffic_ds: pd.DataFrame,
     routes: pd.DataFrame,
@@ -294,5 +300,84 @@ def build_merged_distance_seasonality_ds(
     merged_df = merged_df.sort_values("avg_monthly_passengers")
 
     return merged_df
+
+#%% ### DS for seasonality (colorpleth and line chart)
+def build_route_monthly_ds(
+    traffic_ds: pd.DataFrame,
+    routes: pd.DataFrame,
+    airports: pd.DataFrame,
+    origin_airports: list[str] | str,
+    destinations: list[str] | None = None,
+    start_year: int | None = None,
+    end_year: int | None = None,
+    months: list[int] | None = None,
+    top_n: int | None = 10,
+) -> pd.DataFrame:
+    """
+    Returns one row per route and month (long format) for the selected origin airport(s).
+
+    destinations = None means all destinations. If destinations are given, exactly those are shown.
+    top_n = keep only the n routes with the most passengers in the selected period
+            (only used when no destinations are given; None = no limit).
+    start_year / end_year / months = None means all available data.
+    Months without a report have no row.
+    """
+    if isinstance(origin_airports, str):
+        origin_airports = [origin_airports]
+    if start_year is None:
+        start_year = int(traffic_ds["period"].min()[:4])
+    if end_year is None:
+        end_year = int(traffic_ds["period"].max()[:4])
+    if not months:
+        months = list(range(1, 13))
+
+    periods = [
+        f"{year}-{month:02d}"
+        for year in range(start_year, end_year + 1)
+        for month in months
+    ]
+
+    selected = (
+        traffic_ds["measure"].eq("PAS_BRD")
+        & traffic_ds["period"].isin(periods)
+        & traffic_ds["from_code"].isin(origin_airports)
+    )
+    if destinations:
+        selected &= traffic_ds["to_code"].isin(destinations)
+
+    rows = (
+        traffic_ds.loc[selected, ["from_code", "to_code", "period", "passengers"]]
+        .reset_index(drop=True)  # traffic_ds has from_code/to_code as index AND as columns, which makes groupby ambiguous
+        .groupby(["from_code", "to_code", "period"], as_index=False)["passengers"]
+        .sum()
+    )
+
+    ### Add distance (routes without a known distance are left out)
+    rows = rows.merge(
+        routes[["from_code", "to_code", "distance_km"]],
+        on=["from_code", "to_code"],
+        how="inner",
+    )
+
+    ### Keep the n busiest routes
+    if top_n and not destinations:
+        busiest = (
+            rows.groupby(["from_code", "to_code"])["passengers"]
+            .sum()
+            .nlargest(top_n)
+            .reset_index()[["from_code", "to_code"]]
+        )
+        rows = rows.merge(busiest, on=["from_code", "to_code"], how="inner")
+
+    ### Names, labels and dates
+    rows["origin"] = rows["from_code"].map(airports["name"])
+    rows["destination"] = rows["to_code"].map(airports["name"]).fillna(rows["to_code"])
+    rows["route"] = rows["origin"] + " → " + rows["destination"]
+    duplicated = rows.groupby("route")["to_code"].transform("nunique").gt(1)  # two destinations with the same name
+    rows.loc[duplicated, "route"] += " [" + rows.loc[duplicated, "to_code"] + "]"
+    rows["route_label"] = rows["route"] + " (" + rows["distance_km"].round().astype(int).map("{:,}".format) + " km)"
+    rows["date"] = pd.to_datetime(rows["period"] + "-01")
+
+    return rows.sort_values(["distance_km", "route", "date"]).reset_index(drop=True)
 
 ########################### end of Zita's
