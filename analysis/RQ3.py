@@ -36,7 +36,10 @@ def build_seasonality_scatter(
     if df.empty:
         return px.scatter(title="No routes found for the selected period")
     ###############???????
-
+    airport_symbols = {
+        airport: symbols[i % len(symbols)]
+        for i, airport in enumerate(sorted(df["origin"].unique()))
+        }
     df["log_passengers"] = np.log10(df["avg_monthly_passengers"].clip(lower=1))
     fig = px.scatter(
         df,
@@ -44,7 +47,7 @@ def build_seasonality_scatter(
         y="seasonality_index",
         color="log_passengers",
         symbol="origin",
-        symbol_sequence=symbols,
+        symbol_map=airport_symbols,
         category_orders={"origin": sorted(df["origin"].unique())},
         color_continuous_scale="Viridis",
         custom_data=["origin", "destination", "avg_monthly_passengers"],
