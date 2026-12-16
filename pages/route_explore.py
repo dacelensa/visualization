@@ -1,8 +1,13 @@
-from dash import html, dcc, register_page
+from dash import html, register_page, callback, Input, Output, dcc
+from analysis.RQ4 import build_nearby_destinations
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from analysis.RQ4 import build_nearby_destinations
+import data
+import components as c
+from dash_bootstrap_templates import load_figure_template
+
+load_figure_template("zephyr")
 
 analogous_palette = [
     "#34456B",
@@ -24,8 +29,8 @@ iata_codes = {
     "EKRN": "RNN",
     "EKSB": "SGD"
 }
+
 register_page(__name__, path="/route-explore", name="route_explore")
-layout = html.H1("Route exploration")
 
 def create_destination_scatterplot(result):
 
@@ -43,7 +48,7 @@ def create_destination_scatterplot(result):
     )
 
     fig = px.scatter(
-        result,
+        plot_data,
         x="distance_from_destination",
         y="passengers",
         color="plot_color",
@@ -72,7 +77,7 @@ def create_destination_scatterplot(result):
     fig.update_layout(height=550)
     fig.update_layout(showlegend=False)
 
-    return fig()
+    return fig
 
 def create_destination_polar_chart(result, radius):
     polar_data = result.copy()
@@ -104,6 +109,7 @@ def create_destination_polar_chart(result, radius):
 
         # Remove the sector boundaries
         angles = angles[1:-1]
+        polar_data.loc[mask, "angle"] = angles
 
     print(polar_data[["departure_code", "display_name", "angle"]])
 
@@ -117,4 +123,58 @@ def create_destination_polar_chart(result, radius):
         size_max=35
     )
 
-    return sector_fig()
+    sector_fig.update_polars(
+    radialaxis_range=[0, radius],
+    radialaxis_dtick=100,
+    radialaxis_ticksuffix=" km",
+
+    angularaxis_tickmode="array",
+    angularaxis_tickvals=[
+        (i + 0.5) * sector_width
+        for i in range(len(departures))
+    ],
+    angularaxis_ticktext=list(departures),
+    angularaxis_showgrid=False
+)
+
+    sector_fig.update_layout(height=550)
+
+    return sector_fig
+
+# Temporary filter values for testing
+starting_airports = ["EKCH", "EKBI"]
+destination = "LFPG"
+year = 2018
+month = 7
+radius = 500
+
+result = build_nearby_destinations(
+    traffic_ds=data.traffic_ds,
+    airports=data.airports,
+    routes=data.routes,
+    starting_airports=starting_airports,
+    destination=destination,
+    year=year,
+    month=month,
+    radius=radius
+)
+
+print(result.head())
+
+scatter_fig = create_destination_scatterplot(result)
+
+polar_fig = create_destination_polar_chart(result, radius)
+
+layout = html.Div([
+    html.H1("Route exploration"),
+
+    dcc.Graph(
+        id="destination_scatterplot",
+        figure=scatter_fig
+    ),
+
+    dcc.Graph(
+        id="destination_polar_chart",
+        figure=polar_fig
+    )
+])
