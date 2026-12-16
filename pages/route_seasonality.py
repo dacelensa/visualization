@@ -12,12 +12,42 @@ load_figure_template("zephyr")
 titleClassName = "fw-bold fs-3 mb-2"
 
 register_page(__name__, path="/route-seasonality", name="route_seasonality")
+
+##############
+SEASONALITY_EXPLANATION = [
+    html.P(
+        "Seasonality idx = st.dev/mean of monthly passengers."
+        "The higher the index, the more the passengers are concentrated in a few months."
+        "0 --> same number of passengers every month. >1 usually -->most traffic sits in less than half of the months. "
+        "Months without a report count as 0."
+    ),
+    html.Ul(
+        [
+            html.Li([
+                html.Strong("One year, all months: "),
+                "Show how the nr of passengers fluctuate over the year. A holiday route with 2,000 passengers per month in winter "
+                "and 12,000 in summer gets a high index. A business route with about 5,000 passengers every month gets an index close to 0.",
+            ]),
+            html.Li([
+                html.Strong("Several years, winter months only (e.g. 2023-2024, December-February): "),
+                "the index is calculated over these 6 winter months only, so summer peaks are ignored. It now shows how much "
+                "the winter months differ from each other, including differences between years (growth, a route opening or closing) "
+                "A high index can therefore mean an unstable route, not necessarily a seasonal one.",
+            ]),
+        ]
+    ),
+]
+##############
+
 layout = html.Div(
     [
                 # Seasonality vs. distance
                 html.Div(
                     [
                         html.H2("Seasonality and distance", className=titleClassName),
+                        ##################### Textbox
+                        c.info_box_component("How is the seasonality index calculated?", SEASONALITY_EXPLANATION),
+                        #####################
                         html.Div(
                             [
                                 c.filter_component("seasonality-start-year-filter", "From year", data.year_filter_options, data.year_filter_options[-1]),
@@ -27,11 +57,11 @@ layout = html.Div(
                                     clearable=True,
                                     width="350px",
                                 ),
-                                dbc.Switch(
-                                    id="hide-top-airport-seasonality",
-                                    label="Hide busiest airport/Copenhagen airport",
-                                    value=False,
-                                ),
+                                # dbc.Switch(
+                                #     id="hide-top-airport-seasonality",
+                                #     label="Hide busiest airport/Copenhagen airport",
+                                #     value=False,
+                                # ),
                             ],
                             className="d-flex flex-row gap-4 align-items-end justify-content-start flex-nowrap border-1",
                         ),
@@ -48,9 +78,11 @@ layout = html.Div(
     Input("seasonality-start-year-filter", "value"),
     Input("seasonality-end-year-filter", "value"),
     Input("seasonality-month-filter", "value"),
-    Input("hide-top-airport-seasonality", "value"),
+    #Input("hide-top-airport-seasonality", "value"),
 )
-def update_seasonality_scatter(start_year: int, end_year: int, months: list[int] | None, hide_top_airport: bool):
+def update_seasonality_scatter(start_year: int, end_year: int, months: list[int] | None, 
+                               #hide_top_airport: bool
+                               ):
     # If the user picks a start year after the end year, swap them
     start_year, end_year = sorted((int(start_year), int(end_year)))
 
@@ -73,5 +105,5 @@ def update_seasonality_scatter(start_year: int, end_year: int, months: list[int]
         start_year=start_year,
         end_year=end_year,
         months=months or None,  # empty selection = all months
-        hide_busiest_airport=hide_top_airport
+        #, hide_busiest_airport=hide_top_airport
     )

@@ -122,3 +122,12 @@ def filter_panel_component(
         className="px-3 py-4 d-flex flex-column gap-2",
         style={"backgroundColor": "#CEE7EB"},
     )
+
+def info_box_component(title: str, content: list) -> html.Div:
+    """
+    Returns a light box with a title and any dash components / text as content.
+    """
+    return html.Div(
+        [html.H3(title, className="fs-5 fw-bold mb-2"), *content],
+        className="border rounded p-3 bg-light",
+    )
