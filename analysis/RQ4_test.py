@@ -3,7 +3,7 @@ import pandas as pd
 from data import traffic_ds, airports, danish_airports, routes
 from haversine import haversine, Unit
 import plotly.express as px
-#run with: python -m analysis.RQ4
+#run with: python -m analysis.RQ4_test
 
 #print(traffic_ds.head())
 #print(airports.head())
@@ -194,3 +194,17 @@ fig.update_layout(height=550)
 fig.update_layout(showlegend=False)
 
 fig.show()
+
+# Sector-based Polar Bubble Chart testing
+polar_fig = px.scatter_polar(
+    result,
+    r="distance_from_destination",
+    theta="departure_code",
+    size="passengers",
+    color="departure_code",
+    hover_name="display_name",
+    size_max=35
+
+)
+polar_fig.show()
+
