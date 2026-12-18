@@ -1,0 +1,133 @@
+import plotly.graph_objects as go
+import data as d
+
+# Data preparation
+
+#
+def traffic_filter(airport_codes, year, month, measure):
+    airport_filter = d.traffic_ds["from_code"].isin(airport_codes)
+    measure_filter = d.traffic_ds["measure"] == measure
+    year_filter = d.traffic_ds["period"].str[:4].astype(int) == year
+
+    combined = airport_filter & measure_filter & year_filter
+
+    if month is not None:
+        month_filter = d.traffic_ds["period"].str[5:7].astype(int) == month
+        combined = combined & month_filter
+
+    filtered_traffic = d.traffic_ds[combined]
+    return filtered_traffic
+
+# 
+def route_data_preparation(airport_codes, year, month, measure):
+    filtered_traffic = traffic_filter(airport_codes, year, month, measure)
+
+    route_traffic = (
+        filtered_traffic.reset_index(drop=True)
+        .groupby(["from_code", "to_code"], as_index=False)
+        ["passengers"]
+        .sum()
+    )
+
+    route_data = route_traffic.merge(
+        d.routes,
+        on=["from_code", "to_code"],
+        how="inner"
+    )
+
+    route_data = route_data[route_data["passengers"] > 0]
+
+    return route_data
+
+#calculate passenger range for the slider
+def calculate_passenger_range(airport_codes, year, month, measure):
+    route_data = route_data_preparation(airport_codes, year, month, measure)
+
+    if route_data.empty:
+        return 0, 0
+
+    return 0, int(route_data["passengers"].max())
+
+
+AIRPORT_COLORS = {
+    "EKCH": "#2563eb",  # Copenhagen
+    "EKBI": "#ea580c",  # Billund
+    "EKYT": "#9333ea",  # Aalborg
+    "EKAH": "#16a34a",  # Aarhus
+    "EKEB": "#0891b2",  # Esbjerg
+    "EKKA": "#db2777",  # Karup
+    "EKRN": "#ca8a04",  # Bornholm
+    "EKSB": "#64748b"   # Sonderborg
+}
+
+MEASURE_LABELS = {
+    "PAS_BRD": "Total passengers",
+    "PAS_BRD_ARR": "Arriving passengers",
+    "PAS_BRD_DEP": "Departing passengers"
+}
+
+#Create a map
+def build_route_map(airport_codes, year, month, measure):
+
+##########
+    df_airports = d.airports
+    df_airports.head()
+
+    df_flight_paths = route_data_preparation(airport_codes, year, month, measure).reset_index(drop=True)
+    df_flight_paths.head()
+
+    fig = go.Figure()
+
+    #
+    fig.add_trace(go.Scattergeo(
+        lon = df_airports['longitude'],
+        lat = df_airports['latitude'],
+        hoverinfo = 'text',
+        text = df_airports['name'],
+        mode = 'markers',
+        marker = dict(
+            size = 2,
+            color = 'rgb(255, 0, 0)',
+            line = dict(
+                width = 3,
+                color = 'rgba(68, 68, 68, 0)'
+            )
+        )))
+
+
+    for i in range(len(df_flight_paths)):
+
+        airport_code= df_flight_paths['from_code'][i]
+        from_name = df_airports.loc[airport_code, 'name']
+        to_name = df_airports.loc[df_flight_paths['to_code'][i], 'name']
+        passengers = df_flight_paths['passengers'][i]
+
+        fig.add_trace(
+            go.Scattergeo(
+                lon = [df_flight_paths['from_longitude'][i], df_flight_paths['to_longitude'][i]],
+                lat = [df_flight_paths['from_latitude'][i], df_flight_paths['to_latitude'][i]],
+                mode = 'lines',
+                line = dict(width = 1,color = AIRPORT_COLORS[df_flight_paths['from_code'][i]]),
+                opacity = float(df_flight_paths['passengers'][i]) / float(df_flight_paths['passengers'].max()),
+
+                hoverinfo = 'text',
+                text = f"{from_name} - {to_name}<br>{MEASURE_LABELS[measure]}: {passengers:,}",
+            )
+        )
+
+    fig.update_layout(
+        title_text = 'Passenger traffic routes<br>(Hover for airport names)',
+        showlegend = False,
+        geo = dict(
+            scope = 'world',
+            projection_type = 'natural earth',
+            showland = True,
+            landcolor = 'rgb(243, 243, 243)',
+            countrycolor = 'rgb(204, 204, 204)',
+            showcountries = True
+        ),
+    )
+
+    return fig
+
+
