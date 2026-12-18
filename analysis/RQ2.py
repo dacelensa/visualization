@@ -50,14 +50,14 @@ def calculate_passenger_range(airport_codes, year, month, measure):
 
 
 AIRPORT_COLORS = {
-    "EKCH": "#2563eb",  # Copenhagen
-    "EKBI": "#ea580c",  # Billund
-    "EKYT": "#9333ea",  # Aalborg
-    "EKAH": "#16a34a",  # Aarhus
-    "EKEB": "#0891b2",  # Esbjerg
-    "EKKA": "#db2777",  # Karup
-    "EKRN": "#ca8a04",  # Bornholm
-    "EKSB": "#64748b"   # Sonderborg
+    "EKCH": "blue",  # Copenhagen
+    "EKBI": "blue",  # Billund
+    "EKYT": "blue",  # Aalborg
+    "EKAH": "red",  # Aarhus
+    "EKEB": "red",  # Esbjerg
+    "EKKA": "red",  # Karup
+    "EKRN": "red",  # Bornholm
+    "EKSB": "red"   # Sonderborg
 }
 
 MEASURE_LABELS = {
