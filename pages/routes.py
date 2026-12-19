@@ -128,7 +128,7 @@ def update_route_map(airport_codes, year, passenger_range):
     Input("year-filter", "value"),
     Input('passenger-slider', 'value')
 )
-def update_route_map(airport_codes, year, passenger_range):
+def update_popular_routes(airport_codes, year, passenger_range):
     top_5, bottom_5 = build_most_least_popular_routes(airport_codes, year, passenger_range)
 
     passengerCountClassName = "fs-md fw-bold"
