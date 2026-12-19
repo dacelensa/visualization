@@ -36,7 +36,7 @@ layout = html.Div(
             filters=[
                 c.filter_component(
                     "route-origin-filter", "Airport",
-                    data.danish_airports_filter_options, None,
+                    data.danish_airports_filter_options, ["EKCH", "EKBI"],
                     multi=True, clearable=True
                 ),
 
@@ -264,7 +264,7 @@ def update_target_airport_options(origin, countries, current_destination):
     if current_destination in values:
         return options, current_destination
 
-    return options, None
+    return options, "LFPG" if "LFPG" in values else None
 
 ### RQ4 Visualizations
 @callback(
