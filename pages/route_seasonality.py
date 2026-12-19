@@ -1,10 +1,12 @@
-from dash import html, register_page, callback, Input, Output, dcc
+from dash import html, register_page, callback, Input, Output, State, dcc
 from analysis.RQ3 import build_route_heatmap
 from analysis import data_modelling as dm
 import data
 import dash_bootstrap_components as dbc
 import components as c
 from dash_bootstrap_templates import load_figure_template
+from analysis.RQ4 import (build_nearby_destinations, create_destination_scatterplot, create_destination_polar_chart)
+import plotly.graph_objects as go
 
 load_figure_template("zephyr")
 
@@ -19,6 +21,10 @@ EXPLANATION =   [
         html.P("No month selected = show all.", className="mb-1"),
     ]
 #############
+
+# Dictionairies for dest. Airports and dest. Countries.
+destination_names = data.airports["name"].to_dict()
+airport_countries = data.airports["country"].to_dict()
 
 layout = html.Div(
     [
@@ -38,6 +44,20 @@ layout = html.Div(
                                 c.filter_component("route-end-year-filter", "To year", data.year_filter_options, data.year_filter_options[-1]),
                                 c.filter_component("route-month-filter", "Months", data.month_filter_options, [],
                                                    multi=True, clearable=True, width="350px"),
+                                c.filter_component(
+                                    "explore-destination-filter",
+                                    "Target airport",
+                                    [],
+                                    None,
+                                    clearable=False,
+                                    width="350px"
+                                ),
+
+                                dbc.Switch(
+                                    id="explore-same-country-filter",
+                                    label="Same country only",
+                                    value=False,
+                                ),
                             ],
                             className="d-flex flex-row gap-4 align-items-end justify-content-start flex-nowrap border-1",
                         ),
@@ -46,6 +66,21 @@ layout = html.Div(
                         # ### Scatterplot
                         # dcc.Graph(id="seasonality_scatter"),
                     ]
+                ),
+
+
+                #RQ4 Scatterplot
+                c.section_component(
+                    "destination-scatter-section",
+                    "Explore alternative destinations",
+                    dcc.Graph(id="destination_scatterplot"),
+                ),
+
+                #RQ4 Polar chart
+                c.section_component(
+                    "destination-polar-section",
+                    "Alternative destinations by departure airport",
+                    dcc.Graph(id="destination_polar_chart"),
                 ),
                 c.section_component(
                     "route-heatmap-section",
@@ -56,9 +91,12 @@ layout = html.Div(
             className="flex-fill p-3 d-flex flex-column gap-3",
         )
 
-def _origin_airports(origin_code: str | None) -> list[str]:
-    # No airport selected = all Danish airports (overall data)
-    return [origin_code] if origin_code else data.danish_airports
+def _origin_airports(origin_codes):
+
+    if origin_codes is None or len(origin_codes) == 0:
+        return list(data.danish_airports)
+
+    return list(origin_codes)
 
 def _destination_airport_codes(selected_countries: list[str] | None) -> list[str] | None:
     #    Convert selected destination country names into airport codes.
@@ -135,3 +173,98 @@ def _build_route_df(origin, destinations, start_year, end_year, months, top_n):
 def update_route_heatmap(origin, destinations, start_year, end_year, months, top_n):
     df = _build_route_df(origin, destinations, start_year, end_year, months, top_n)
     return build_route_heatmap(df)
+
+### RQ4 Target airport filter ###
+@callback(
+    Output("explore-destination-filter", "options"),
+    Output("explore-destination-filter", "value"),
+    Input("route-origin-filter", "value"),
+    Input("route-destination-filter", "value"),
+    State("explore-destination-filter", "value"),
+)
+def update_target_airport_options(origin, countries, current_destination):
+
+    starting_airports = _origin_airports(origin)
+
+    destination_codes = data.routes.loc[
+        data.routes["from_code"].isin(starting_airports),
+        "to_code"
+    ].unique()
+
+    available_airports = data.airports.loc[
+        data.airports.index.isin(destination_codes)
+    ]
+
+    if countries:
+        available_airports = available_airports.loc[
+            available_airports["country_name"].isin(countries)
+        ]
+
+    options = [
+        {"label": destination_names.get(code, code), "value": code}
+        for code in available_airports.index
+    ]
+
+    values = [option["value"] for option in options]
+
+    if current_destination in values:
+        return options, current_destination
+
+    return options, values[0] if values else None
+
+### RQ4 Visualizations
+@callback(
+    Output("destination_scatterplot", "figure"),
+    Output("destination_polar_chart", "figure"),
+    Input("route-origin-filter", "value"),
+    Input("route-destination-filter", "value"),
+    Input("route-start-year-filter", "value"),
+    Input("route-end-year-filter", "value"),
+    Input("route-month-filter", "value"),
+    Input("explore-destination-filter", "value"),
+    Input("explore-same-country-filter", "value"),
+)
+def update_destination_charts(
+    origin, countries, start_year, end_year,
+    months, destination, same_country
+):
+    radius = 500
+
+    if destination is None:
+        return go.Figure(), go.Figure()
+
+    start_year, end_year = sorted((int(start_year), int(end_year)))
+
+    result = build_nearby_destinations(
+        traffic_ds=data.traffic_ds,
+        airports=data.airports,
+        routes=data.routes,
+        starting_airports=_origin_airports(origin),
+        destination=destination,
+        start_year=start_year,
+        end_year=end_year,
+        months=months or None,
+        radius=radius
+    )
+
+    if countries:
+        result = result[
+            result["to_code"].isin(
+                _destination_airport_codes(countries)
+            )
+        ]
+
+    if same_country:
+        selected_country = airport_countries.get(destination)
+
+        result = result[
+            result["to_code"].map(airport_countries) == selected_country
+        ]
+
+    if result.empty:
+        return go.Figure(), go.Figure()
+
+    return (
+        create_destination_scatterplot(result),
+        create_destination_polar_chart(result, radius)
+    )
