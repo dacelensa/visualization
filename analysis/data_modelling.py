@@ -7,6 +7,8 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent / "data"))
 from country_abbrev import abbrev_to_country
 
+USED_AIRPORT_CODES = ["EKCH", "EKBI", "EKYT", "EKAH", "EKRN"]
+
 def normalize_airport_data(df: pd.DataFrame) -> pd.DataFrame:
     return (
         df.rename(
@@ -74,7 +76,7 @@ def build_airports_ds(traffic_ds: dict, airports_ds: pd.DataFrame):
 
 
 def build_danish_airports_ds(airports_ds: pd.DataFrame) -> list[str]:
-    return airports_ds.loc[airports_ds["country"].eq("DK")].index.tolist()
+    return airports_ds.loc[airports_ds["country"].eq("DK") & airports_ds.index.isin(USED_AIRPORT_CODES)].index.tolist()
 
 
 def build_traffic_ds(traffic_ds: dict) -> pd.DataFrame:
