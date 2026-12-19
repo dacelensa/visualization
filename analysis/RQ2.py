@@ -56,8 +56,8 @@ AIRPORT_COLORS = {
 
 
 #Create most and least popular routes
-def build_most_least_popular_routes(airport_codes, year, month, measure, passenger_range):
-    df_flight_paths = route_data_preparation(airport_codes, year, month, measure)
+def build_most_least_popular_routes(airport_codes, year, passenger_range):
+    df_flight_paths = route_data_preparation(airport_codes, year)
     min_passengers, max_passengers = passenger_range
 
     # Filter min/max range
