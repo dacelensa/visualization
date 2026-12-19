@@ -6,7 +6,7 @@ from analysis.RQ3 import build_seasonality_scatter, build_airport_symbols
 from dash_bootstrap_templates import load_figure_template
 
 load_figure_template("zephyr")
-titleClassName = "fw-bold fs-3 mb-2"
+
 register_page(__name__, path="/routes", name="Routes Map")
 
 EXPLANATION = [
@@ -77,7 +77,7 @@ className="flex-fill p-3 d-flex flex-column gap-3"
 )
 
 def update_passenger_slider(airport_codes, year):
-    pasenger_range = calculate_passenger_range(airport_codes, year, None, "PAS_BRD")
+    pasenger_range = calculate_passenger_range(airport_codes, year)
     max_pas= pasenger_range[1]
     slider_value = [0, max_pas]
     return max_pas, slider_value
@@ -92,7 +92,7 @@ def update_passenger_slider(airport_codes, year):
 )
 
 def update_route_map(airport_codes, year, passenger_range):
-    return build_route_map(airport_codes, year, None, "PAS_BRD",passenger_range)
+    return build_route_map(airport_codes, year, passenger_range)
 
 
 ### RQ3 seasonality Scatterplot

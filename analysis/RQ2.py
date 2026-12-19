@@ -4,23 +4,19 @@ import data as d
 # Data preparation
 
 #
-def traffic_filter(airport_codes, year, month, measure):
+def traffic_filter(airport_codes, year):
     airport_filter = d.traffic_ds["from_code"].isin(airport_codes)
-    measure_filter = d.traffic_ds["measure"] == measure
+    measure_filter = d.traffic_ds["measure"] == "PAS_BRD"
     year_filter = d.traffic_ds["period"].str[:4].astype(int) == year
 
     combined = airport_filter & measure_filter & year_filter
-
-    if month is not None:
-        month_filter = d.traffic_ds["period"].str[5:7].astype(int) == month
-        combined = combined & month_filter
 
     filtered_traffic = d.traffic_ds[combined]
     return filtered_traffic
 
 #
-def route_data_preparation(airport_codes, year, month, measure):
-    filtered_traffic = traffic_filter(airport_codes, year, month, measure)
+def route_data_preparation(airport_codes, year):
+    filtered_traffic = traffic_filter(airport_codes, year)
 
     route_traffic = (
         filtered_traffic.reset_index(drop=True)
@@ -40,8 +36,8 @@ def route_data_preparation(airport_codes, year, month, measure):
     return route_data
 
 #calculate passenger range for the slider
-def calculate_passenger_range(airport_codes, year, month, measure):
-    route_data = route_data_preparation(airport_codes, year, month, measure)
+def calculate_passenger_range(airport_codes, year):
+    route_data = route_data_preparation(airport_codes, year)
 
     if route_data.empty:
         return 0, 0
@@ -58,20 +54,15 @@ AIRPORT_COLORS = {
     "EKRN": "red",  # Bornholm   
 }
 
-MEASURE_LABELS = {
-    "PAS_BRD": "Total passengers",
-    "PAS_BRD_ARR": "Arriving passengers",
-    "PAS_BRD_DEP": "Departing passengers"
-}
 
 #Create a map
-def build_route_map(airport_codes, year, month, measure, passenger_range):
+def build_route_map(airport_codes, year, passenger_range):
 
 ##########
     df_airports = d.airports
     df_airports.head()
 
-    df_flight_paths = route_data_preparation(airport_codes, year, month, measure)
+    df_flight_paths = route_data_preparation(airport_codes, year)
     df_flight_paths.head()
 
     min_passengers, max_passengers = passenger_range
@@ -113,7 +104,7 @@ def build_route_map(airport_codes, year, month, measure, passenger_range):
                 opacity = float(df_flight_paths['passengers'][i]) / float(df_flight_paths['passengers'].max()),
 
                 hoverinfo = 'text',
-                text = f"{from_name} - {to_name}<br>{MEASURE_LABELS[measure]}: {passengers:,}",
+                text = f"{from_name} - {to_name}<br>Passengers: {passengers:,}",
             )
         )
 
