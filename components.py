@@ -1,8 +1,10 @@
 import dash
 import pandas as pd
-from dash import dcc, html
+from dash import dcc, html, callback, Input, Output, State, dcc
 import data as d
+import dash_bootstrap_components as dbc
 import plotly.express as px
+from dash_iconify import DashIconify
 
 def header_component() -> html.Div:
     return dash.html.Header(
@@ -112,31 +114,58 @@ def filter_component(
     )
 
 def filter_panel_component(
-    showAirportFilter: bool = True, showYearFilter: bool = True
+    filters: list,
+    additionalFilters: list | None,
+    footer
 ) -> html.Div:
-    """
-    Displays panel with all filters.
-    """
+    if filters is None and additionalFilters is None:
+        return html.Div()
+
+    filtersRowClassName = "d-flex flex-row gap-3 align-items-center flex-nowrap"
     
-    filters = []
-
-    if showAirportFilter:
-        filters.append(filter_component("airport-filter-dropdown", "Airport", d.danish_airports_filter_options, d.danish_airports[0]))
-
-    if showYearFilter:
-        filters.append(filter_component("year-filter-dropdown", "Year", d.year_filter_options, d.year_filter_options[-1]))
-
     return html.Div(
         [
             html.H3("Filters", className="fs-5 fw-bold m-0"),
             html.Div(
-                filters,
-                className="d-flex flex-row gap-4 align-items-center flex-nowrap",
+                [
+                    html.Div(filters, className=filtersRowClassName) if filters is not None else html.Div(),
+                    html.Div(
+                        [
+                            dbc.Button(
+                                [
+                                    "Show additional filters ",
+                                    DashIconify(icon="mdi:plus", width=16)
+                                ],
+                                id="filter-toggle",
+                                color="secondary",
+                                outline=True,
+                                n_clicks=0,
+                                className="mb-2"
+                            ),
+                            dbc.Collapse(
+                                html.Div(additionalFilters, className=filtersRowClassName),
+                                id="filter-collapse",
+                                is_open=False
+                            )
+                        ],
+                        className="mt-2"
+                    ) if additionalFilters is not None else html.Div(),
+                    html.Div(footer, className="mt-3") if footer is not None else html.Div()
+                ],
             ),
         ],
-        className="px-3 py-4 d-flex flex-column gap-2",
-        style={"backgroundColor": "#CEE7EB"},
+        className="px-3 py-4 d-flex flex-column gap-2 px-3 pt-3 pb-3 rounded-3 border",
+        style={"backgroundColor": "#ffffff"},
     )
+
+@callback(
+    Output("filter-collapse", "is_open"),
+    Input("filter-toggle", "n_clicks"),
+    State("filter-collapse", "is_open"),
+    prevent_initial_call=True
+)
+def toggle_filters(n, is_open):
+    return not is_open
 
 def info_box_component(title: str, content: list) -> html.Div:
     """
