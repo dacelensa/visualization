@@ -2,6 +2,11 @@ import pandas as pd
 import numpy as np
 from haversine import haversine_vector, Unit
 
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent / "data"))
+from country_abbrev import abbrev_to_country
+
 def normalize_airport_data(df: pd.DataFrame) -> pd.DataFrame:
     return (
         df.rename(
@@ -61,6 +66,9 @@ def build_airports_ds(traffic_ds: dict, airports_ds: pd.DataFrame):
         print(
             f"[Warning] Some airport codes are missing: {', '.join(sorted(missing_codes))}"
         )
+
+    # Add country names based on ISO country codes
+    airports["country_name"] = airports["country"].map(abbrev_to_country)
 
     return airports
 
@@ -143,16 +151,15 @@ def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: lis
     """
     return airports_ds.loc[danish_airports, "name"].sort_values().to_dict()
 
-def build_destination_options(traffic_ds: pd.DataFrame, airports_ds: pd.DataFrame, origin_airports: list[str]) -> list[dict]:
+def build_destination_country_filter_options(traffic_ds: pd.DataFrame, airports_ds: pd.DataFrame, origin_airports: list[str]) -> list[dict]:
     """
-    Options for a destination filter: every airport that has a route from one of the origin_airports.
-    Label = airport name, value = airport code.
+    Label = country name, value = country code.
     """
-    codes = traffic_ds.loc[traffic_ds["from_code"].isin(origin_airports), "to_code"].dropna().unique()
-    
-    return sorted(airports_ds["name"].reindex(codes).dropna().sort_values().to_dict())
+    codes = traffic_ds.loc[traffic_ds["from_code"].isin(origin_airports),"to_code"].dropna().unique()
+    countries = (airports_ds["country_name"].reindex(codes).dropna().unique())
 
-##################### beginning of Zita
+    return [{"label": country, "value": country} for country in sorted(countries)]
+
 def build_route_dist_ds(
         traffic_ds: pd.DataFrame, 
         airports: pd.DataFrame
@@ -379,5 +386,3 @@ def build_route_monthly_ds(
     rows["date"] = pd.to_datetime(rows["period"] + "-01")
 
     return rows.sort_values(["distance_km", "route", "date"]).reset_index(drop=True)
-
-########################### end of Zita's
