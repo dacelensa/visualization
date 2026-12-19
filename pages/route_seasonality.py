@@ -28,69 +28,89 @@ airport_countries = data.airports["country"].to_dict()
 
 layout = html.Div(
     [
-                # Seasonality vs. distance
-                html.Div(
-                    [
-                        html.H2("Seasonality and distance", className=titleClassName),
-                        # Filters for seasonality page
-                        html.Div(
-                            [
-                                c.filter_component("route-origin-filter", "Airport", data.danish_airports_filter_options, None, multi=True,
-                                                   clearable=True),
-                                c.filter_component("route-destination-filter", "Destinations", [], [],
-                                                   multi=True, clearable=True, width="350px"),
-                                c.filter_component("route-top-n-filter", "Max. routes", [5, 10, 20, 30], 10),
-                                c.filter_component("route-start-year-filter", "From year", data.year_filter_options, data.year_filter_options[-2]),
-                                c.filter_component("route-end-year-filter", "To year", data.year_filter_options, data.year_filter_options[-1]),
-                                c.filter_component("route-month-filter", "Months", data.month_filter_options, [],
-                                                   multi=True, clearable=True, width="350px"),
-                                c.filter_component(
-                                    "explore-destination-filter",
-                                    "Target airport",
-                                    [],
-                                    None,
-                                    clearable=False,
-                                    width="350px"
-                                ),
+        html.H2("Seasonality and distance", className=titleClassName),
 
-                                dbc.Switch(
-                                    id="explore-same-country-filter",
-                                    label="Same country only",
-                                    value=False,
-                                ),
-                            ],
-                            className="d-flex flex-row gap-4 align-items-end justify-content-start flex-nowrap border-1",
-                        ),
-                        # Textbox
-                        c.info_box_component("", EXPLANATION),
-                        # ### Scatterplot
-                        # dcc.Graph(id="seasonality_scatter"),
-                    ]
+        # First row of filters
+        html.Div(
+            [
+                c.filter_component(
+                    "route-origin-filter", "Airport",
+                    data.danish_airports_filter_options, None,
+                    multi=True, clearable=True
                 ),
 
-
-                #RQ4 Scatterplot
-                c.section_component(
-                    "destination-scatter-section",
-                    "Explore alternative destinations",
-                    dcc.Graph(id="destination_scatterplot"),
+                c.filter_component(
+                    "explore-destination-filter", "Target airport",
+                    [], None, clearable=False, width="350px"
                 ),
 
-                #RQ4 Polar chart
-                c.section_component(
-                    "destination-polar-section",
-                    "Alternative destinations by departure airport",
-                    dcc.Graph(id="destination_polar_chart"),
+                c.filter_component(
+                    "route-start-year-filter", "From year",
+                    data.year_filter_options, data.year_filter_options[-2]
                 ),
-                c.section_component(
-                    "route-heatmap-section",
-                    "Passengers per route and month",
-                    dcc.Graph(id="route_heatmap"),
+
+                c.filter_component(
+                    "route-end-year-filter", "To year",
+                    data.year_filter_options, data.year_filter_options[-1]
                 ),
             ],
-            className="flex-fill p-3 d-flex flex-column gap-3",
-        )
+            className="d-flex flex-row flex-wrap gap-4 align-items-end",
+        ),
 
+        # Second row of filters
+        html.Div(
+            [
+                c.filter_component(
+                    "route-month-filter", "Months",
+                    data.month_filter_options, [],
+                    multi=True, clearable=True, width="350px"
+                ),
+
+                c.filter_component(
+                    "route-destination-filter", "Countries (optional)",
+                    [], [], multi=True, clearable=True, width="350px"
+                ),
+
+                c.filter_component(
+                    "route-top-n-filter", "Max. routes",
+                    [5, 10, 20, 30], 10
+                ),
+
+                dbc.Switch(
+                    id="explore-same-country-filter",
+                    label="Same country only",
+                    value=False
+                ),
+            ],
+            className="d-flex flex-row flex-wrap gap-4 align-items-end",
+        ),
+
+        # Explanation textbox
+        c.info_box_component("", EXPLANATION),
+
+        # RQ4 Scatterplot
+        c.section_component(
+            "destination-scatter-section",
+            "Explore alternative destinations",
+            dcc.Graph(id="destination_scatterplot"),
+        ),
+
+        # RQ4 Polar chart
+        c.section_component(
+            "destination-polar-section",
+            "Alternative destinations by departure airport",
+            dcc.Graph(id="destination_polar_chart"),
+        ),
+
+        # RQ3 Heatmap
+        c.section_component(
+            "route-heatmap-section",
+            "Passengers per route and month",
+            dcc.Graph(id="route_heatmap"),
+        ),
+    ],
+    className="flex-fill p-3 d-flex flex-column gap-3",
+)
 def _origin_airports(origin_codes):
 
     if origin_codes is None or len(origin_codes) == 0:
