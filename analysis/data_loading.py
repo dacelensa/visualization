@@ -12,6 +12,6 @@ def load_airport_traffic_json() -> dict:
 
 def load_airports_csv() -> pd.DataFrame:
     return pd.read_csv(
-        "data/airports.csv",
+        "datasets/airports.csv",
         usecols=["ident", "name", "latitude_deg", "longitude_deg", "iso_country"],
     )

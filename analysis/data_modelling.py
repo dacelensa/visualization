@@ -1,11 +1,7 @@
 import pandas as pd
 import numpy as np
 from haversine import haversine_vector, Unit
-
-import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent.parent / "data"))
-from country_abbrev import abbrev_to_country
+from datasets.country_abbrev import abbrev_to_country
 
 USED_AIRPORT_CODES = ["EKCH", "EKBI", "EKYT", "EKAH", "EKRN"]
 
