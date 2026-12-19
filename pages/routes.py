@@ -73,7 +73,7 @@ layout = html.Div([
                     step=1,
                     value=[0, 1],
                     tooltip={
-                        "placement": "top",
+                        "placement": "bottom",
                         "always_visible": True,
                         "style": {"color": "LightSteelBlue", "fontSize": "10px"},
                     }      
