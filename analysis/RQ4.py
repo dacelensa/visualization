@@ -39,7 +39,7 @@ def build_nearby_destinations(
     start_year: int,
     end_year: int,
     months: list[int] | None = None,
-    radius: int = 400
+    radius: int = 500
 
 ) -> pd.DataFrame:
 
