@@ -32,16 +32,24 @@ def menu_component() -> html.Div:
     )
 
 def section_component(
-    id:str, title:str, content, filters=None, footer=None
+    id:str, title:str, content, filters=None, footer=None, filtersEnd=None
 ):
     section_content = [
         html.H2(title, className="fw-bold fs-4 mb-2")
     ]
 
-    if filters is not None:
+    if filters is not None or filtersEnd is not None:
         section_content.append(
-            html.Div(filters, className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1")
+            html.Div(
+                [
+                    html.Div(filters, className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1") if filters is not None else html.Div(),
+                    html.Div(filtersEnd, className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1") if filtersEnd is not None else html.Div()
+                ],
+                className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap"
+            )
         )
+
+        # return origin_code if origin_code is not None else data.danish_airports
 
     section_content.append(
         html.Div(content),

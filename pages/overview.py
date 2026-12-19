@@ -48,6 +48,9 @@ layout = html.Div(
                         }),
                         filters=[
                             c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, ['EKBI', 'EKYT', 'EKAH', 'EKCH'], multi=True),
+                        ],
+                        filtersEnd=[
+                            # TODO: Legend
                         ]
                     )
                 )
