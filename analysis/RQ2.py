@@ -67,14 +67,19 @@ MEASURE_LABELS = {
 }
 
 #Create a map
-def build_route_map(airport_codes, year, month, measure):
+def build_route_map(airport_codes, year, month, measure, passenger_range):
 
 ##########
     df_airports = d.airports
     df_airports.head()
 
-    df_flight_paths = route_data_preparation(airport_codes, year, month, measure).reset_index(drop=True)
+    df_flight_paths = route_data_preparation(airport_codes, year, month, measure)
     df_flight_paths.head()
+
+    min_passengers, max_passengers = passenger_range
+    
+    df_flight_paths = df_flight_paths[
+        (df_flight_paths['passengers'] >= min_passengers) & (df_flight_paths['passengers'] <= max_passengers)].reset_index(drop=True)
 
     fig = go.Figure()
 

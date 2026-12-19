@@ -1,19 +1,38 @@
 from dash import html, register_page, callback, Input, Output, dcc
-import dash_bootstrap_components as dbc
 import data as d
 import components as c
-import plotly.graph_objects as go # or plotly.express as px
 from analysis.RQ2 import build_route_map, MEASURE_LABELS
 
 register_page(__name__, path="/routes", name="Routes")
-
-
 
 layout = html.Div([
     c.section_component(
         "route_map_section",
         "Passenger traffic routes",
-        content=dcc.Graph(id="route_map"),
+
+        content=html.Div([
+            html.Label("passenger volume"),
+            
+            dcc.RangeSlider(
+                id='passenger-slider',
+                min=0,
+                max=100000,
+                step=1,
+                value=[0, 100000],
+                marks= {
+                    0: '0',
+                    25000: '25,000',
+                    50000: '50,000',
+                    75000: '75,000',
+                    100000: '100,000'
+                }
+             ),
+             
+             dcc.Graph(id="route_map"),
+             
+        ]),
+    
+
 
         filters=[
             c.filter_component(
@@ -33,7 +52,7 @@ layout = html.Div([
                 "month-filter", 
                 "Month", 
                 d.month_filter_options,
-                "1"
+                1
             ),
             c.filter_component(
                 "measure-filter", 
@@ -52,7 +71,8 @@ layout = html.Div([
     Input("year-filter", "value"),
     Input("month-filter", "value"),
     Input("measure-filter", "value"),
+    Input('passenger-slider', 'value')
 )
 
-def update_route_map(airport_codes, year, month, measure):
-    return build_route_map(airport_codes, year, month, measure)
+def update_route_map(airport_codes, year, month, measure, passenger_range):
+    return build_route_map(airport_codes, year, month, measure, passenger_range)
