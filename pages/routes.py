@@ -36,12 +36,9 @@ layout = html.Div([
                 d.year_filter_options,
                 d.year_filter_options[-1]
             ),
-           
-            
+                       
             html.Div([
                 html.Label("Passenger volume",style={"margin-top": "10px", "margin-bottom": "10px"}),
-            
-                
                 dcc.RangeSlider(
                     id='passenger-slider',
                     min=0,
@@ -52,16 +49,12 @@ layout = html.Div([
                         "placement": "top",
                         "always_visible": True,
                         "style": {"color": "LightSteelBlue", "fontSize": "10px"},
-                    }
-                    
-                ), 
-                
-            ], style = {"width": "800px"}),
-            
-
-            
+                    }      
+                ),        
+            ], style = {"width": "600px"}),           
         ]
     ),
+
     c.section_component(
         "seasonality_scatter_section",
         "Seasonality and distance",
@@ -91,7 +84,7 @@ def update_passenger_slider(airport_codes, year):
     return max_pas, slider_value
 
 
-# 2nd map callback
+# 2nd callback - Map
 @callback(
     Output("route_map", "figure"),
     Input("airport-filter", "value"),
