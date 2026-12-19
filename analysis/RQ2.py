@@ -135,8 +135,7 @@ def build_route_map(airport_codes, year, passenger_range):
         title_text = 'Traffic routes<br>(Hover for airport names or connections)',
         showlegend = False,
         
-    
-        margin = dict(l=0, r=0, t=0, b=50),
+        margin = dict(l=0, r=0, t=50, b=0),
         
         geo = dict(
             scope = 'world',
@@ -151,7 +150,8 @@ def build_route_map(airport_codes, year, passenger_range):
             showcountries = True,
             showframe = True,
             framecolor = 'rgb(204, 204, 204)',
-            coastlinecolor = 'rgb(204, 204, 204)'
+            coastlinecolor = 'rgb(204, 204, 204)',
+            coastlinewidth = 1
             
         ),
     )

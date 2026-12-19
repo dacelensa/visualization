@@ -31,13 +31,13 @@ layout = html.Div([
                     [
                         html.Header([
                             html.H4("Most popular routes", style={"fontSize": "20px"}),
-                            html.Span("Passengers", style={"fontSize": "14px"})
+                            html.Span("Passengers", style={"fontSize": "10px"})
                         ], className="d-flex align-items-center justify-content-between"),
                         html.Ol([], id="most-popular-routes-list", style=popularAirportListStyle),
                         html.Hr(),
                         html.Header([
                             html.H4("Least popular routes", style={"fontSize": "20px"}),
-                            html.Span("Passengers", style={"fontSize": "14px"})
+                            html.Span("Passengers", style={"fontSize": "10px"})
                         ], className="d-flex align-items-center justify-content-between"),
                         html.Ol([], id="least-popular-routes-list", style=popularAirportListStyle)
 
