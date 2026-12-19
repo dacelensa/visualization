@@ -1,7 +1,7 @@
 from dash import html, register_page, callback, Input, Output, dcc
 import data as d
 import components as c
-from analysis.RQ2 import build_route_map, MEASURE_LABELS
+from analysis.RQ2 import build_route_map
 from analysis.RQ3 import build_seasonality_scatter, build_airport_symbols
 from dash_bootstrap_templates import load_figure_template
 
@@ -19,15 +19,8 @@ layout = html.Div([
     c.section_component(
         "route_map_section",
         "Passenger traffic routes",
-
-        
-             
              dcc.Graph(id="route_map"),
              
-        
-    
-
-
         filters=[
             c.filter_component(
                 "airport-filter", 
@@ -67,18 +60,7 @@ layout = html.Div([
             ], style = {"width": "800px"}),
             
 
-            c.filter_component(
-                "month-filter",
-                "Month",
-                d.month_filter_options,
-                1
-            ),
-            c.filter_component(
-                "measure-filter",
-                "Measure",
-                MEASURE_LABELS,
-                "PAS_BRD"
-            ),
+            
         ]
     ),
     c.section_component(
@@ -98,13 +80,12 @@ className="flex-fill p-3 d-flex flex-column gap-3"
     Output("route_map", "figure"),
     Input("airport-filter", "value"),
     Input("year-filter", "value"),
-    Input("month-filter", "value"),
-    Input("measure-filter", "value"),
+    
     Input('passenger-slider', 'value')
 )
 
-def update_route_map(airport_codes, year, month, measure, passenger_range):
-    return build_route_map(airport_codes, year, month, measure, passenger_range)
+def update_route_map(airport_codes, year, passenger_range):
+    return build_route_map(airport_codes, year, None, "PAS_BRD",passenger_range)
 
 
 ### RQ3 seasonality Scatterplot
