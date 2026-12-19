@@ -1,3 +1,5 @@
+import math
+
 from dash import html, register_page, callback, Input, Output, dcc
 from analysis.RQ1 import build_airport_traffic_for_year, build_airport_growth_per_year
 from analysis.RQ3 import build_seasonality_scatter
@@ -18,34 +20,40 @@ layout = html.Div(
         html.Div(
             [
                 # Annual traffic
-                c.section_component(
-                    "annual_passenger_traffic_section",
-                    "Annual passenger traffic", 
-                    content=dcc.Graph(id="traffic_annual"),
-                    filters=[
-                        c.filter_component("arrivals-departures-year-filter", "Year", data.year_filter_options, data.year_filter_options[-1]),
-                        dbc.Switch(
-                            id="hide-top-airport",
-                            label="Hide busiest airport/Copenhagen airport",
-                            value=False,
-                        ),
-                    ]
+                html.Div(
+                    c.section_component(
+                        "annual_passenger_traffic_section",
+                        "Annual passenger traffic", 
+                        content=dcc.Graph(id="traffic_annual"),
+                        filters=[
+                            c.filter_component("arrivals-departures-year-filter", "Year", data.year_filter_options, data.year_filter_options[-1]),
+                            dbc.Switch(
+                                id="hide-top-airport",
+                                label="Hide busiest airport/Copenhagen airport",
+                                value=False,
+                            ),
+                        ]
+                    ),
                 ),
                 # Traffic growth
-                c.section_component(
-                    "traffic_growth_section",
-                    "Traffic growth", 
-                    content=html.Div(id="traffic_growth_graphs", style={
-                        "display": "grid",
-                        "gap": "16px",
-                        "grid-template-columns": "repeat(auto-fit, minmax(min(700px, 100%), 1fr))"
-                    }),
-                    filters=[
-                        c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, ['EKBI', 'EKYT', 'EKAH', 'EKCH'], multi=True),
-                    ]
+                html.Div(
+                    c.section_component(
+                        "traffic_growth_section",
+                        "Traffic growth", 
+                        content=html.Div(id="traffic_growth_graphs", style={
+                            "display": "grid",
+                            "gap": "16px",
+                            "padding-top": "16px",
+                            "grid-template-columns": "repeat(2, 1fr)"
+                        }),
+                        filters=[
+                            c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, ['EKBI', 'EKYT', 'EKAH', 'EKCH'], multi=True),
+                        ]
+                    )
                 )
             ],
-            className="flex-fill p-3 d-flex flex-column gap-3",
+            style={"display": "grid", "gap": "16px", "grid-template-columns": "3fr 4fr"},
+            className="p-3 gap-3",
         ),
     ]
 )
@@ -85,10 +93,7 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
         color="direction",
         barmode="group",
         category_orders={"direction": ["Arrivals", "Departures"]},
-        color_discrete_map={
-            "Arrivals": "#3775E7",
-            "Departures": "#F07A35"
-        },
+        color_discrete_sequence=px.colors.qualitative.Safe,
         labels={
             "airport": "Airport",
             "passengers": "Passengers",
@@ -105,8 +110,16 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
             color="#344054"
         ),
         cliponaxis=False,
-        marker_line_width=0
-    )
+        marker_line_width=0,
+        hovertemplate=(
+            "<b>%{y}</b><br>"
+            "Direction: %{fullData.name}<br>"
+            "Passengers: %{x:,.0f}"
+            "<extra></extra>"
+            )
+        )
+
+
      # Add one "No data" label per airport
     for airport in no_data_airports:
         fig.add_annotation(
@@ -118,6 +131,7 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
             xshift=5,
             font=dict(
                 size=12,
+                weight="bold",
                 color="#98A2B3"
             )
         )
@@ -143,6 +157,8 @@ def update_traffic_growth(airport_codes: list[str]):
 
     y_min = 100000
     y_max = -100000
+
+    interval = 20
 
     for airport_code in airport_codes:
         df = build_airport_growth_per_year(airport_code)
@@ -177,24 +193,21 @@ def update_traffic_growth(airport_codes: list[str]):
             title=airport,
             color="direction",
             labels={"direction": "Growth"},
-            color_discrete_map={
-                "Decrease": "#E63F3F",
-                "Increase": "#00BE26"
-            },
+            color_discrete_sequence=px.colors.qualitative.Safe,
             template="zephyr"
         )
 
         fig.update_traces(
             base=baselineValue,  
             textposition="outside",
-            textfont=dict(size=12, color="#344054"),
+            textfont=dict(size=13, color="#344054"),
             cliponaxis=False
         )
 
         fig.add_hline(
             y=baselineValue,
             line_dash="dash",
-            line_color="black"
+            line_color="#667781"
         )
 
         fig.add_annotation(
@@ -206,25 +219,41 @@ def update_traffic_growth(airport_codes: list[str]):
             showarrow=False,
             xanchor="left",
             yanchor="top",
-            font=dict(size=11, color="#555555"),
+            font=dict(size=11, color="#555555", weight="bold"),
             bgcolor="white"
         )
 
+        y_axis_min = math.floor(y_min / interval) * interval
+        y_axis_max = math.ceil((y_max + 5) / interval) * interval
+
+        fig.add_hline(
+            y=y_axis_max,
+            line_dash="solid",
+            line_color="#EDEDED"
+        )
         fig.update_layout(
             yaxis=dict(
                 range=[
-                y_min, y_max
+                    y_axis_min, y_axis_max
                 ],
                 tickmode="linear",
-                tick0=baselineValue - offset,
-                dtick=5,
-                title="Passenger index"
+                tick0=baselineValue,
+                dtick=interval,
+                title="Passenger index",
+                color="#667781",
             ),
             xaxis=dict(
                 dtick=1,
                 title="Year"
             ),
-            dragmode="zoom"
+            dragmode="zoom",
+            showlegend=False,
+            margin=dict(l=40, r=10, t=45, b=0),
+            autosize=True,
+            title_pad=dict(t=0, b=0),
+            height=300,
+            bargap=0.25,
+            bargroupgap=0.25
         )
 
         fig.update_xaxes(

@@ -38,7 +38,7 @@ def section_component(
     id:str, title:str, content, filters=None, footer=None
 ):
     section_content = [
-        html.H2(title, className="fw-bold fs-3 mb-2")
+        html.H2(title, className="fw-bold fs-4 mb-2")
     ]
 
     if filters is not None:
@@ -57,7 +57,8 @@ def section_component(
     
     return html.Section(
         section_content,
-        id=id
+        id=id,
+        className="card py-3 px-4 border-1",
     )
 
 def filter_component(

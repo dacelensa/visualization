@@ -61,14 +61,15 @@ def create_destination_scatterplot(result):
         color_discrete_map={
             "Selected": "#664972"
         },
-        color_discrete_sequence=analogous_palette,
+        color_discrete_sequence=px.colors.qualitative.Safe,
         labels={
             "distance_from_destination": "Distance from selected destination (km)",
             "passengers": "Number of passengers",
             "departure_code": "Departure airport",
             "destination_type": "Destination type"
         },
-        
+        title="Explore alternative destinations",
+        template="zephyr"
     )
 
     fig.update_traces(
