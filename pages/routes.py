@@ -1,7 +1,7 @@
 from dash import html, register_page, callback, Input, Output, dcc
 import data as d
 import components as c
-from analysis.RQ2 import build_route_map, calculate_passenger_range
+from analysis.RQ2 import build_route_map, calculate_passenger_range, build_most_least_popular_routes
 from analysis.RQ3 import build_seasonality_scatter, build_airport_symbols
 from dash_bootstrap_templates import load_figure_template
 
@@ -15,12 +15,39 @@ EXPLANATION = [
     html.P("Low index close to zero mean same number of passengers every month.",className="mb-1"),
     ]
 
+popularAirportListStyle = {
+    "padding": "0 0 0 16px",
+    "margin": "0"
+}
+
 layout = html.Div([
     c.section_component(
         "route_map_section",
         "Passenger traffic routes",
-             dcc.Graph(id="route_map"),
-             
+        content=[
+            html.Div([
+                dcc.Graph(id="route_map"),
+                html.Div(
+                    [
+                        html.Header([
+                            html.H4("Most popular routes", style={"fontSize": "20px"}),
+                            html.Span("Passengers", style={"fontSize": "14px"})
+                        ], className="d-flex align-items-center justify-content-between"),
+                        html.Ol([], id="most-popular-routes-list", style=popularAirportListStyle),
+                        html.Hr(),
+                        html.Header([
+                            html.H4("Least popular routes", style={"fontSize": "20px"}),
+                            html.Span("Passengers", style={"fontSize": "14px"})
+                        ], className="d-flex align-items-center justify-content-between"),
+                        html.Ol([], id="least-popular-routes-list", style=popularAirportListStyle)
+
+                    ],
+                    className="border p-3 rounded-3"
+                )
+            ], className="d-grid align-items-start pt-4 gap-3", style={
+                "grid-template-columns": "1fr minmax(250px, 30%)"
+            })
+        ],
         filters=[
             c.filter_component(
                 "airport-filter", 
@@ -90,9 +117,49 @@ def update_passenger_slider(airport_codes, year):
     Input("year-filter", "value"),
     Input('passenger-slider', 'value')
 )
-
 def update_route_map(airport_codes, year, passenger_range):
     return build_route_map(airport_codes, year, None, "PAS_BRD",passenger_range)
+
+# Top and Bottom routes
+@callback(
+    Output("most-popular-routes-list", "children"),
+    Output("least-popular-routes-list", "children"),
+    Input("airport-filter", "value"),
+    Input("year-filter", "value"),
+    Input('passenger-slider', 'value')
+)
+def update_route_map(airport_codes, year, passenger_range):
+    top_5, bottom_5 = build_most_least_popular_routes(airport_codes, year, None, "PAS_BRD",passenger_range)
+
+    passengerCountClassName = "fs-md fw-bold"
+    airportNameClassName = "fs-md"
+    listItemClassName = "d-flex align-items-baseline justify-content-between gap-3"
+
+    top_5_routes = []
+    for _, row in top_5.iterrows():
+        passengers = row["passengers"]
+        from_airport_name = d.airports.loc[row["from_code"], "name"]
+        to_airport_name = d.airports.loc[row["to_code"], "name"]
+        top_5_routes.append(html.Li(html.Div([
+            html.Div([
+                html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
+            ]),
+            html.Span(passengers, className=passengerCountClassName)
+        ], className=listItemClassName)))
+
+    bottom_5_routes = []
+    for _, row in bottom_5.iterrows():
+        passengers = row["passengers"]
+        from_airport_name = d.airports.loc[row["from_code"], "name"]
+        to_airport_name = d.airports.loc[row["to_code"], "name"]
+        bottom_5_routes.append(html.Li(html.Div([
+            html.Div([
+                html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
+            ]),
+            html.Span(passengers, className=passengerCountClassName)
+        ], className=listItemClassName)))
+
+    return top_5_routes, bottom_5_routes
 
 
 ### RQ3 seasonality Scatterplot

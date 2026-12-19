@@ -1,5 +1,6 @@
 import plotly.graph_objects as go
 import data as d
+import plotly.express as px
 
 # Data preparation
 
@@ -50,12 +51,11 @@ def calculate_passenger_range(airport_codes, year, month, measure):
 
 
 AIRPORT_COLORS = {
-    "EKCH": "blue",  # Copenhagen
-    "EKBI": "green",  # Billund
-    "EKYT": "orange",  # Aalborg
-    "EKAH": "red",  # Aarhus
-    "EKKA": "red",  # Karup
-    "EKRN": "red",  # Bornholm   
+    "EKCH": px.colors.qualitative.Safe[4],      # Copenhagen
+    "EKBI": px.colors.qualitative.Safe[3],      # Billund
+    "EKYT": px.colors.qualitative.Safe[7],      # Aalborg
+    "EKAH": px.colors.qualitative.Safe[8],      # Aarhus
+    "EKRN": px.colors.qualitative.Safe[6],      # Bornholm
 }
 
 MEASURE_LABELS = {
@@ -63,6 +63,21 @@ MEASURE_LABELS = {
     "PAS_BRD_ARR": "Arriving passengers",
     "PAS_BRD_DEP": "Departing passengers"
 }
+
+#Create most and least popular routes
+def build_most_least_popular_routes(airport_codes, year, month, measure, passenger_range):
+    df_flight_paths = route_data_preparation(airport_codes, year, month, measure)
+    min_passengers, max_passengers = passenger_range
+
+    # Filter min/max range
+    df_flight_paths = df_flight_paths[
+            (df_flight_paths['passengers'] >= min_passengers) & (df_flight_paths['passengers'] <= max_passengers)].reset_index(drop=True)
+
+    # Top and bottom 5
+    top_5 = df_flight_paths.nlargest(5, "passengers")
+    bottom_5 = df_flight_paths.nsmallest(5, "passengers")
+
+    return top_5, bottom_5
 
 #Create a map
 def build_route_map(airport_codes, year, month, measure, passenger_range):
@@ -104,14 +119,22 @@ def build_route_map(airport_codes, year, month, measure, passenger_range):
         to_name = df_airports.loc[df_flight_paths['to_code'][i], 'name']
         passengers = df_flight_paths['passengers'][i]
 
+    
+        passenger_ratio = float(df_flight_paths['passengers'][i]) / float(df_flight_paths['passengers'].max())
+
+        opacity = 1
+        if passenger_ratio <= 0.35:
+            opacity = 0.35
+        elif passenger_ratio <= 0.75:
+            opacity = .75
+
         fig.add_trace(
             go.Scattergeo(
                 lon = [df_flight_paths['from_longitude'][i], df_flight_paths['to_longitude'][i]],
                 lat = [df_flight_paths['from_latitude'][i], df_flight_paths['to_latitude'][i]],
                 mode = 'lines',
                 line = dict(width = 1,color = AIRPORT_COLORS[df_flight_paths['from_code'][i]]),
-                opacity = float(df_flight_paths['passengers'][i]) / float(df_flight_paths['passengers'].max()),
-
+                opacity = opacity,
                 hoverinfo = 'text',
                 text = f"{from_name} - {to_name}<br>{MEASURE_LABELS[measure]}: {passengers:,}",
             )
@@ -132,7 +155,7 @@ def build_route_map(airport_codes, year, month, measure, passenger_range):
             center_lon = 10,
             showland = True,
             #landcolor = 'rgb(243, 243, 243)',
-            landcolor = 'pink',
+            landcolor = "#e8e8e8",
             countrycolor = 'rgb(204, 204, 204)',
             showcountries = True,
             showframe = True,
