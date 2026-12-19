@@ -85,14 +85,29 @@ layout = html.Div(
         c.section_component(
             "destination-scatter-section",
             "Explore alternative destinations",
+            html.Div([
+                html.P(
+                    "Explore alternative destinations within 500 km from the chosen destination. "
+                    "Each point represents one route. Each shape represents a danish airport. "
+                    "The higher up, the more passengers the route had within the chosen timespan. "
+                    "The further to the right the point is, the further away it is from the chosen destination."
+                ),
             dcc.Graph(id="destination_scatterplot"),
+        ]),
         ),
 
         # RQ4 Polar chart
         c.section_component(
             "destination-polar-section",
             "Alternative destinations by departure airport",
+            html.Div([
+                html.P(
+                    "Each circle represents one route. The size is determined by the amount of passengers " 
+                    "within the chosen time period. The color depends on the chosen departure. The further away from"
+                    " the middle, the further away from the chosen destination."
+                ),
             dcc.Graph(id="destination_polar_chart"),
+        ]),
         ),
 
         # RQ3 Heatmap
