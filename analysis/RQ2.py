@@ -134,7 +134,7 @@ def build_route_map(airport_codes, year, passenger_range):
     fig.update_layout(
         title_text = 'Traffic routes<br>(Hover for airport names or connections)',
         showlegend = False,
-        
+        height = 700,
         margin = dict(l=0, r=0, t=50, b=0),
         
         geo = dict(
@@ -144,14 +144,15 @@ def build_route_map(airport_codes, year, passenger_range):
             center_lat = 56,
             center_lon = 10,
             showland = True,
-            #landcolor = 'rgb(243, 243, 243)',
-            landcolor = "#e8e8e8",
+            landcolor = 'rgb(243, 243, 243)',
+            #landcolor = "#e8e8e8",
             countrycolor = 'rgb(204, 204, 204)',
             showcountries = True,
             showframe = True,
             framecolor = 'rgb(204, 204, 204)',
             coastlinecolor = 'rgb(204, 204, 204)',
-            coastlinewidth = 1
+            coastlinewidth = 1,
+            countrywidth = 1,
             
         ),
     )
