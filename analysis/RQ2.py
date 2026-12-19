@@ -51,8 +51,8 @@ def calculate_passenger_range(airport_codes, year, month, measure):
 
 AIRPORT_COLORS = {
     "EKCH": "blue",  # Copenhagen
-    "EKBI": "blue",  # Billund
-    "EKYT": "blue",  # Aalborg
+    "EKBI": "green",  # Billund
+    "EKYT": "orange",  # Aalborg
     "EKAH": "red",  # Aarhus
     "EKEB": "red",  # Esbjerg
     "EKKA": "red",  # Karup
@@ -124,9 +124,15 @@ def build_route_map(airport_codes, year, month, measure, passenger_range):
         title_text = 'Traffic routes<br>(Hover for airport names or connections)',
         showlegend = False,
         
+    
+        margin = dict(l=0, r=0, t=0, b=50),
+        
         geo = dict(
             scope = 'world',
             projection_type = 'natural earth',
+            projection_scale = 2,
+            center_lat = 56,
+            center_lon = 10,
             showland = True,
             #landcolor = 'rgb(243, 243, 243)',
             landcolor = 'pink',
