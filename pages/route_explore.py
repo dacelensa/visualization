@@ -1,5 +1,6 @@
-from dash import html, register_page, callback, Input, Output, dcc
+from dash import html, register_page, callback, Input, Output, State, dcc
 from analysis.RQ4 import build_nearby_destinations
+from analysis import data_modelling as dm
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
@@ -8,7 +9,7 @@ import components as c
 from dash_bootstrap_templates import load_figure_template
 
 load_figure_template("zephyr")
-
+titleClassName = "fw-bold fs-3 mb-2"
 analogous_palette = [
     "#34456B",
     "#4C78A8",
@@ -29,6 +30,8 @@ iata_codes = {
     "EKRN": "RNN",
     "EKSB": "SGD"
 }
+
+destination_names = data.airports["name"].to_dict()
 
 register_page(__name__, path="/route-explore", name="route_explore")
 
@@ -65,8 +68,7 @@ def create_destination_scatterplot(result):
             "departure_code": "Departure airport",
             "destination_type": "Destination type"
         },
-        title="Explore alternative destinations",
-        template="seaborn"
+        
     )
 
     fig.update_traces(
@@ -141,40 +143,137 @@ def create_destination_polar_chart(result, radius):
 
     return sector_fig
 
-# Temporary filter values for testing
-starting_airports = ["EKCH", "EKBI"]
-destination = "LFPG"
-year = 2018
-month = 7
-radius = 500
+layout = html.Div(
+    [
+        html.Div(
+            [
+                html.H2(
+                    "Route exploration",
+                    className=titleClassName
+                ),
 
-result = build_nearby_destinations(
-    traffic_ds=data.traffic_ds,
-    airports=data.airports,
-    routes=data.routes,
-    starting_airports=starting_airports,
-    destination=destination,
-    year=year,
-    month=month,
-    radius=radius
+                # Filters
+                html.Div(
+                    [
+                        c.filter_component(
+                            "explore-origin-filter",
+                            "Departure airports",
+                            data.danish_airports_filter_options,
+                            ["EKCH", "EKBI"],
+                            multi=True,
+                            clearable=True,
+                            width="300px"
+                        ),
+
+                        c.filter_component(
+                            "explore-destination-filter",
+                            "Destination",
+                            [],
+                            None,
+                            clearable=False,
+                            width="350px"
+                        ),
+
+                        c.filter_component(
+                            "explore-year-filter",
+                            "Year",
+                            data.year_filter_options,
+                            data.year_filter_options[-1]
+                        ),
+
+                        c.filter_component(
+                            "explore-month-filter",
+                            "Month",
+                            data.month_filter_options,
+                            7
+                        ),
+                    ],
+                    className="d-flex flex-row gap-4 align-items-end "
+                              "justify-content-start flex-nowrap border-1",
+                ),
+
+                # Scatterplot
+                dcc.Graph(id="destination_scatterplot"),
+            ]
+        ),
+
+        # Polar chart
+        c.section_component(
+            "destination-polar-section",
+            "Alternative destinations by departure airport",
+            dcc.Graph(id="destination_polar_chart"),
+        ),
+    ],
+    className="flex-fill p-3 d-flex flex-column gap-3",
 )
 
-print(result.head())
+@callback(
+    Output("explore-destination-filter", "options"),
+    Output("explore-destination-filter", "value"),
+    Input("explore-origin-filter", "value"),
+    State("explore-destination-filter", "value"),
+)
+def update_destination_options(starting_airports, current_destination):
 
-scatter_fig = create_destination_scatterplot(result)
-
-polar_fig = create_destination_polar_chart(result, radius)
-
-layout = html.Div([
-    html.H1("Route exploration"),
-
-    dcc.Graph(
-        id="destination_scatterplot",
-        figure=scatter_fig
-    ),
-
-    dcc.Graph(
-        id="destination_polar_chart",
-        figure=polar_fig
+    options = dm.build_destination_options(
+        data.traffic_ds,
+        data.airports,
+        starting_airports or data.danish_airports
     )
-])
+
+    options = [
+        {
+            "label": destination_names.get(option, option),
+            "value": option
+        }
+        for option in options
+    ]
+
+    values = [
+        option["value"] if isinstance(option, dict) else option
+        for option in options
+    ]
+
+    if current_destination in values:
+        return options, current_destination
+
+    if "LFPG" in values:
+        return options, "LFPG"
+
+    return options, values[0] if values else None
+
+@callback(
+    Output("destination_scatterplot", "figure"),
+    Output("destination_polar_chart", "figure"),
+    Input("explore-origin-filter", "value"),
+    Input("explore-destination-filter", "value"),
+    Input("explore-year-filter", "value"),
+    Input("explore-month-filter", "value"),
+)
+def update_destination_charts(
+    starting_airports, destination, year, month
+):
+
+    radius = 500
+
+    if destination is None or year is None or month is None:
+        return go.Figure(), go.Figure()
+
+    result = build_nearby_destinations(
+        traffic_ds=data.traffic_ds,
+        airports=data.airports,
+        routes=data.routes,
+        starting_airports=starting_airports or data.danish_airports,
+        destination=destination,
+        year=int(year),
+        month=int(month),
+        radius=radius
+    )
+
+    if result.empty:
+        return go.Figure(), go.Figure()
+
+    return (
+        create_destination_scatterplot(result),
+        create_destination_polar_chart(result, radius)
+    )
