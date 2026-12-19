@@ -12,9 +12,22 @@ from dash_bootstrap_templates import load_figure_template
 
 load_figure_template("zephyr")
 
+trafficGrowthDecreaseColor = px.colors.qualitative.Safe[1]
+trafficGrowthIncreaseColor = px.colors.qualitative.Safe[6]
+
 titleClassName = "fw-bold fs-3 mb-2"
 
-register_page(__name__, path="/", name="overview")
+def create_increase_decrease_legend():
+    return html.Div([
+        html.Div([
+            html.Div(style={"backgroundColor": color, "width": "14px", "height": "14px", "borderRadius": "4px"}),
+            html.Span(label, style={"fontSize": "14px", "lineHeight": "1"})
+        ], className="d-flex gap-1 align-items-center")
+        for label, color in [("Decrease", trafficGrowthDecreaseColor), ("Increase", trafficGrowthIncreaseColor)]
+    ], className="d-flex gap-4 align-items-center")
+
+
+register_page(__name__, path="/", name="Traffic overview")
 layout = html.Div(
     [
         html.Div(
@@ -39,18 +52,24 @@ layout = html.Div(
                 html.Div(
                     c.section_component(
                         "traffic_growth_section",
-                        "Traffic growth", 
-                        content=html.Div(id="traffic_growth_graphs", style={
-                            "display": "grid",
-                            "gap": "16px",
-                            "padding-top": "16px",
-                            "grid-template-columns": "repeat(2, 1fr)"
-                        }),
+                        "Traffic growth",
+                        content=html.Div([
+                            html.Header(
+                                create_increase_decrease_legend(),
+                                className="d-flex justify-content-end align-items-center pt-2"
+                            ),
+                            html.Div(id="traffic_growth_graphs", style={
+                                "display": "grid",
+                                "gap": "16px",
+                                "padding-top": "16px",
+                                "grid-template-columns": "repeat(2, 1fr)"
+                            })
+                        ]),
                         filters=[
                             c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, data.danish_airports, multi=True),
                         ],
                         filtersEnd=[
-                            # TODO: Legend
+                            
                         ]
                     )
                 )
@@ -110,7 +129,7 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
         textposition="outside",
         textfont=dict(
             size=13,
-            color="#344054"
+            color=px.colors.qualitative.Safe[10],
         ),
         cliponaxis=False,
         marker_line_width=0,
@@ -121,7 +140,9 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
             "<extra></extra>"
             )
         )
-
+    fig.update_traces(
+        textfont=dict(size=13, color="#242424")
+    )
 
      # Add one "No data" label per airport
     for airport in no_data_airports:
@@ -154,7 +175,6 @@ def update_traffic_growth(airport_codes: list[str]):
     dfs = {}
 
     offset = 5
-    baselineYear = data.year_filter_options[0]
     baselineValue = 100
 
     y_min = 100000
@@ -186,7 +206,6 @@ def update_traffic_growth(airport_codes: list[str]):
         df["direction"] = "Increase"
         df.loc[df["index"] < baselineValue, "direction"] = "Decrease"
 
-
         fig = px.bar(
             df,
             x="year",
@@ -195,14 +214,17 @@ def update_traffic_growth(airport_codes: list[str]):
             title=airport,
             color="direction",
             labels={"direction": "Growth"},
-            color_discrete_sequence=px.colors.qualitative.Safe,
+            color_discrete_map=dict(
+                Increase=trafficGrowthIncreaseColor,
+                Decrease=trafficGrowthDecreaseColor
+            ),
             template="zephyr"
         )
 
         fig.update_traces(
             base=baselineValue,  
             textposition="outside",
-            textfont=dict(size=13, color="#344054"),
+            textfont=dict(size=13, color=px.colors.qualitative.Safe[10]),
             cliponaxis=False
         )
 
@@ -221,7 +243,7 @@ def update_traffic_growth(airport_codes: list[str]):
             showarrow=False,
             xanchor="left",
             yanchor="top",
-            font=dict(size=11, color="#555555", weight="bold"),
+            font=dict(size=11, color=px.colors.qualitative.Safe[10], weight="bold"),
             bgcolor="white"
         )
 
@@ -242,11 +264,12 @@ def update_traffic_growth(airport_codes: list[str]):
                 tick0=baselineValue,
                 dtick=interval,
                 title="Passenger index",
-                color="#667781",
+                color="#242424",
             ),
             xaxis=dict(
                 dtick=1,
-                title="Year"
+                title="Year",
+                color="#242424",
             ),
             dragmode="zoom",
             showlegend=False,
