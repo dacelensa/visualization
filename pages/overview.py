@@ -47,7 +47,7 @@ layout = html.Div(
                             "grid-template-columns": "repeat(2, 1fr)"
                         }),
                         filters=[
-                            c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, ['EKBI', 'EKYT', 'EKAH', 'EKCH'], multi=True),
+                            c.filter_component("traffic-growth-airport-filter", "Airport", data.danish_airports_filter_options, data.danish_airports, multi=True),
                         ],
                         filtersEnd=[
                             # TODO: Legend
@@ -147,7 +147,6 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
     Input("traffic-growth-airport-filter", "value")
 )
 def update_traffic_growth(airport_codes: list[str]):
-    print(airport_codes)
     if not airport_codes:
         return []
     
