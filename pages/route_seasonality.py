@@ -129,9 +129,29 @@ def update_destination_options(origin_code: str | None):
     return dm.build_destination_country_filter_options(data.traffic_ds, data.airports, _origin_airports(origin_code)), []
 
 
-def _build_route_df(origin, destinations, start_year, end_year, months, top_n):
+def _build_route_df(origin, destinations, start_year, end_year, months, top_n, destination=None, same_country=False):
     start_year, end_year = sorted((int(start_year), int(end_year)))
     destination_codes = _destination_airport_codes(destinations)
+    # if same country is enabled, show airports in the same country.
+    # if target airport is selected, show routes to that specific airport.
+    # if no target airport selected, use the existing country filter.
+    if destination:
+        if same_country:
+            country = airport_countries.get(destination)
+
+            codes = data.airports.loc[
+                data.airports["country"] == country
+            ].index.tolist()
+        else:
+            codes = [destination]
+
+        if destination_codes is None:
+            destination_codes = codes
+        else:
+            destination_codes = [
+                code for code in codes
+                if code in destination_codes
+            ]
     return dm.build_route_monthly_ds(
         data.traffic_ds,
         data.routes,
@@ -140,7 +160,7 @@ def _build_route_df(origin, destinations, start_year, end_year, months, top_n):
         destinations=destination_codes,
         start_year=start_year,
         end_year=end_year,
-        months=months or None,  # empty selection = all months
+        months=months or None,
         top_n=int(top_n),
     )
 
@@ -181,10 +201,16 @@ def _build_route_df(origin, destinations, start_year, end_year, months, top_n):
     Input("route-end-year-filter", "value"),
     Input("route-month-filter", "value"),
     Input("route-top-n-filter", "value"),
+    Input("explore-destination-filter", "value"),
+    Input("explore-same-country-filter", "value")
     #Input("route-heatmap-log-scale", "value"),
 )
-def update_route_heatmap(origin, destinations, start_year, end_year, months, top_n):
-    df = _build_route_df(origin, destinations, start_year, end_year, months, top_n)
+def update_route_heatmap(origin, destinations, start_year, end_year, months, top_n, destination, same_country):
+    df = _build_route_df(origin, destinations, start_year, end_year, months, top_n, destination, same_country)
+
+    if df.empty:
+        return go.Figure()
+
     return build_route_heatmap(df)
 
 ### RQ4 Target airport filter ###
@@ -223,7 +249,7 @@ def update_target_airport_options(origin, countries, current_destination):
     if current_destination in values:
         return options, current_destination
 
-    return options, values[0] if values else None
+    return options, None
 
 ### RQ4 Visualizations
 @callback(
