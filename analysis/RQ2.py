@@ -81,7 +81,7 @@ def build_route_map(airport_codes, year, month, measure, passenger_range):
 
     fig = go.Figure()
 
-    #
+    ####
     fig.add_trace(go.Scattergeo(
         lon = df_airports['longitude'],
         lat = df_airports['latitude'],
@@ -96,7 +96,6 @@ def build_route_map(airport_codes, year, month, measure, passenger_range):
                 color = 'rgba(68, 68, 68, 0)'
             )
         )))
-
 
     for i in range(len(df_flight_paths)):
 
