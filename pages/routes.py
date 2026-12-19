@@ -2,6 +2,12 @@ from dash import html, register_page, callback, Input, Output, dcc
 import data as d
 import components as c
 from analysis.RQ2 import build_route_map, MEASURE_LABELS
+from dash_bootstrap_templates import load_figure_template
+
+
+load_figure_template("zephyr")
+
+titleClassName = "fw-bold fs-3 mb-2"
 
 register_page(__name__, path="/routes", name="Routes")
 
@@ -11,7 +17,8 @@ layout = html.Div([
         "Passenger traffic routes",
 
         content=html.Div([
-            html.Label("passenger volume"),
+            html.Label("Passenger volume",style={"margin-top": "10px", "margin-bottom": "10px"}),
+        
             
             dcc.RangeSlider(
                 id='passenger-slider',
@@ -63,7 +70,7 @@ layout = html.Div([
 
         ]
     )
-])
+], className="flex-fill p-3 d-flex flex-column gap-3")
 
 @callback(
     Output("route_map", "figure"),

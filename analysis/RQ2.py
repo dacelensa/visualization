@@ -121,15 +121,21 @@ def build_route_map(airport_codes, year, month, measure, passenger_range):
         )
 
     fig.update_layout(
-        title_text = 'Passenger traffic routes<br>(Hover for airport names)',
+        title_text = 'Traffic routes<br>(Hover for airport names or connections)',
         showlegend = False,
+        
         geo = dict(
             scope = 'world',
             projection_type = 'natural earth',
             showland = True,
-            landcolor = 'rgb(243, 243, 243)',
+            #landcolor = 'rgb(243, 243, 243)',
+            landcolor = 'pink',
             countrycolor = 'rgb(204, 204, 204)',
-            showcountries = True
+            showcountries = True,
+            showframe = True,
+            framecolor = 'rgb(204, 204, 204)',
+            coastlinecolor = 'rgb(204, 204, 204)'
+            
         ),
     )
 
