@@ -24,7 +24,7 @@ def menu_component() -> html.Div:
         "color": "white",
     }
     links = [
-        ("Overview", "/"),
+        ("Traffic overview", "/"),
         ("Route seasonality", "/route-seasonality"),
         ("Routes", "/routes"),
     ]

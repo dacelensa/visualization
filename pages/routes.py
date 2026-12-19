@@ -36,12 +36,8 @@ layout = html.Div([
                 d.year_filter_options,
                 d.year_filter_options[-1]
             ),
-           
-            
             html.Div([
                 html.Label("Passenger volume",style={"margin-top": "10px", "margin-bottom": "10px"}),
-            
-                
                 dcc.RangeSlider(
                     id='passenger-slider',
                     min=0,
@@ -58,17 +54,13 @@ layout = html.Div([
                 ), 
                 
             ], style = {"width": "800px"}),
-            
-
-            
         ]
     ),
     c.section_component(
         "seasonality_scatter_section",
         "Seasonality and distance",
-        # Textbox
-        c.info_box_component("", EXPLANATION),
-        dcc.Graph(id="seasonality_scatter"),
+        footer=c.info_box_component("", EXPLANATION),
+        content=dcc.Graph(id="seasonality_scatter"),
         ),
     ],
 className="flex-fill p-3 d-flex flex-column gap-3"
