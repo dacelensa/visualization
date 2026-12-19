@@ -2,6 +2,7 @@ import dash
 import pandas as pd
 from dash import dcc, html
 import data as d
+import plotly.express as px
 
 def header_component() -> html.Div:
     return dash.html.Header(
@@ -11,22 +12,26 @@ def header_component() -> html.Div:
         ],
         className="d-flex align-items-center justify-content-between gap-3 px-3",
         style={
-            "backgroundColor": "#F7F7F7",
+            "backgroundColor": 'white',
             "height": "84px",
         },
     )
 
 def menu_component() -> html.Div:
-    link_className = "btn btn-outline-primary"
+    link_className = "btn"
+    link_style = {
+        "backgroundColor": px.colors.qualitative.Safe[1],
+        "color": "white",
+    }
+    links = [
+        ("Overview", "/"),
+        ("Route seasonality", "/route-seasonality"),
+        ("Routes", "/routes"),
+    ]
     return dash.html.Nav(
         [
-            dash.dcc.Link("Overview", href="/", className=link_className),
-            dash.dcc.Link(
-                "Route seasonality", href="/route-seasonality", className=link_className
-            ),
-            dash.dcc.Link(
-                "Routes", href="/routes", className=link_className
-            ),
+            dash.dcc.Link(name, href=href, className=link_className, style=link_style)
+            for name, href in links
         ],
         className="d-flex gap-3",
     )
@@ -34,9 +39,7 @@ def menu_component() -> html.Div:
 def section_component(
     id:str, title:str, content, filters=None, footer=None, filtersEnd=None
 ):
-    section_content = [
-        html.H2(title, className="fw-bold fs-4 mb-2")
-    ]
+    section_content = []
 
     if filters is not None or filtersEnd is not None:
         section_content.append(
@@ -45,11 +48,9 @@ def section_component(
                     html.Div(filters, className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1") if filters is not None else html.Div(),
                     html.Div(filtersEnd, className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap border-1") if filtersEnd is not None else html.Div()
                 ],
-                className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap"
+                className="d-flex flex-row gap-4 align-items-end justify-content-between flex-nowrap bg-light p-3 pt-2 rounded-3"
             )
         )
-
-        # return origin_code if origin_code is not None else data.danish_airports
 
     section_content.append(
         html.Div(content),
@@ -60,10 +61,15 @@ def section_component(
             html.Footer(footer)
         )
     
+
     return html.Section(
-        section_content,
+        [
+            html.Header(
+                html.H2(title, className="fw-bold fs-4 mb-3")
+            ),
+            html.Div(section_content, className="card py-4 px-4 border-1 rounded-4"),
+        ],
         id=id,
-        className="card py-3 px-4 border-1",
     )
 
 def filter_component(
