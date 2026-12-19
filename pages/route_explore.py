@@ -1,99 +1,99 @@
-# from dash import html, register_page, callback, Input, Output, State, dcc
-# from analysis.RQ4 import build_nearby_destinations
-# from analysis import data_modelling as dm
-# import numpy as np
-# import plotly.express as px
-# import plotly.graph_objects as go
-# import data
-# import components as c
-# from dash_bootstrap_templates import load_figure_template
-# import dash_bootstrap_components as dbc
+# # from dash import html, register_page, callback, Input, Output, State, dcc
+# # from analysis.RQ4 import build_nearby_destinations
+# # from analysis import data_modelling as dm
+# # import numpy as np
+# # import plotly.express as px
+# # import plotly.graph_objects as go
+# # import data
+# # import components as c
+# # from dash_bootstrap_templates import load_figure_template
+# # import dash_bootstrap_components as dbc
 
-# load_figure_template("zephyr")
-# titleClassName = "fw-bold fs-3 mb-2"
-
-
-# # Destination filter names
-# destination_names = data.airports["name"].to_dict()
-
-# # List of the Countries for filtering
-# country_options = sorted(
-#     data.airports["country"].dropna().unique().tolist()
-# )
-# # Creating a dictionairy with the airports and its corresponding country
-# airport_countries = data.airports["country"].to_dict()
-
-# register_page(__name__, path="/route-explore", name="route_explore")
+# # load_figure_template("zephyr")
+# # titleClassName = "fw-bold fs-3 mb-2"
 
 
+# # # Destination filter names
+# # destination_names = data.airports["name"].to_dict()
 
-# layout = html.Div(
-#     [
-#         html.Div(
-#             [
-#                 html.H2(
-#                     "Route exploration",
-#                     className=titleClassName
-#                 ),
+# # # List of the Countries for filtering
+# # country_options = sorted(
+# #     data.airports["country"].dropna().unique().tolist()
+# # )
+# # # Creating a dictionairy with the airports and its corresponding country
+# # airport_countries = data.airports["country"].to_dict()
 
-#                 # Filters
-#                 html.Div(
-#                     [
-#                         c.filter_component(
-#                             "explore-origin-filter",
-#                             "Departure airports",
-#                             data.danish_airports_filter_options,
-#                             ["EKCH", "EKBI"],
-#                             multi=True,
-#                             clearable=True,
-#                             width="300px"
-#                         ),
+# # register_page(__name__, path="/route-explore", name="route_explore")
 
-#                         c.filter_component(
-#                             "explore-country-filter",
-#                             "Country (empty = all)",
-#                             country_options,
-#                             None,
-#                             clearable=True,
-#                             width="180px"
-#                         ),
 
-<<<<<<< Updated upstream
-    fig = px.scatter(
-        plot_data,
-        x="distance_from_destination",
-        y="passengers",
-        color="plot_color",
-        symbol="departure_code",
-        hover_name="display_name",
-        text="display_name",
-        color_discrete_map={
-            "Selected": "#664972"
-        },
-        color_discrete_sequence=px.colors.qualitative.Safe,
-        labels={
-            "distance_from_destination": "Distance from selected destination (km)",
-            "passengers": "Number of passengers",
-            "departure_code": "Departure airport",
-            "destination_type": "Destination type"
-        },
-        title="Explore alternative destinations",
-        template="zephyr"
-    )
-=======
-#                         c.filter_component(
-#                             "explore-destination-filter",
-#                             "Destination",
-#                             [],
-#                             None,
-#                             clearable=False,
-#                             width="350px"
-#                         ),
->>>>>>> Stashed changes
 
-#                         c.filter_component(
-#                             "explore-year-filter",
-#                             "Year",
+# # layout = html.Div(
+# #     [
+# #         html.Div(
+# #             [
+# #                 html.H2(
+# #                     "Route exploration",
+# #                     className=titleClassName
+# #                 ),
+
+# #                 # Filters
+# #                 html.Div(
+# #                     [
+# #                         c.filter_component(
+# #                             "explore-origin-filter",
+# #                             "Departure airports",
+# #                             data.danish_airports_filter_options,
+# #                             ["EKCH", "EKBI"],
+# #                             multi=True,
+# #                             clearable=True,
+# #                             width="300px"
+# #                         ),
+
+# #                         c.filter_component(
+# #                             "explore-country-filter",
+# #                             "Country (empty = all)",
+# #                             country_options,
+# #                             None,
+# #                             clearable=True,
+# #                             width="180px"
+# #                         ),
+
+# <<<<<<< Updated upstream
+#     fig = px.scatter(
+#         plot_data,
+#         x="distance_from_destination",
+#         y="passengers",
+#         color="plot_color",
+#         symbol="departure_code",
+#         hover_name="display_name",
+#         text="display_name",
+#         color_discrete_map={
+#             "Selected": "#664972"
+#         },
+#         color_discrete_sequence=px.colors.qualitative.Safe,
+#         labels={
+#             "distance_from_destination": "Distance from selected destination (km)",
+#             "passengers": "Number of passengers",
+#             "departure_code": "Departure airport",
+#             "destination_type": "Destination type"
+#         },
+#         title="Explore alternative destinations",
+#         template="zephyr"
+#     )
+# =======
+# #                         c.filter_component(
+# #                             "explore-destination-filter",
+# #                             "Destination",
+# #                             [],
+# #                             None,
+# #                             clearable=False,
+# #                             width="350px"
+# #                         ),
+# >>>>>>> Stashed changes
+
+# #                         c.filter_component(
+# #                             "explore-year-filter",
+# #                             "Year",
 #                             data.year_filter_options,
 #                             data.year_filter_options[-1]
 #                         ),
