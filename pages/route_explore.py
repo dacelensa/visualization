@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import data
 import components as c
 from dash_bootstrap_templates import load_figure_template
+import dash_bootstrap_components as dbc
 
 load_figure_template("zephyr")
 titleClassName = "fw-bold fs-3 mb-2"
@@ -31,7 +32,15 @@ iata_codes = {
     "EKSB": "SGD"
 }
 
+# Destination filter names
 destination_names = data.airports["name"].to_dict()
+
+# List of the Countries for filtering
+country_options = sorted(
+    data.airports["country"].dropna().unique().tolist()
+)
+# Creating a dictionairy with the airports and its corresponding country
+airport_countries = data.airports["country"].to_dict()
 
 register_page(__name__, path="/route-explore", name="route_explore")
 
@@ -167,6 +176,15 @@ layout = html.Div(
                         ),
 
                         c.filter_component(
+                            "explore-country-filter",
+                            "Country (empty = all)",
+                            country_options,
+                            None,
+                            clearable=True,
+                            width="180px"
+                        ),
+
+                        c.filter_component(
                             "explore-destination-filter",
                             "Destination",
                             [],
@@ -187,6 +205,12 @@ layout = html.Div(
                             "Month",
                             data.month_filter_options,
                             7
+                        ),
+
+                        dbc.Switch(
+                            id="explore-same-country-filter",
+                            label="Same country only",
+                            value=False,
                         ),
                     ],
                     className="d-flex flex-row gap-4 align-items-end "
@@ -212,15 +236,22 @@ layout = html.Div(
     Output("explore-destination-filter", "options"),
     Output("explore-destination-filter", "value"),
     Input("explore-origin-filter", "value"),
+    Input("explore-country-filter", "value"),
     State("explore-destination-filter", "value"),
 )
-def update_destination_options(starting_airports, current_destination):
+def update_destination_options(starting_airports, country, current_destination):
 
     options = dm.build_destination_options(
         data.traffic_ds,
         data.airports,
         starting_airports or data.danish_airports
     )
+
+    if country:
+        options = [
+            option for option in options
+            if airport_countries.get(option) == country
+        ]
 
     options = [
         {
@@ -250,10 +281,12 @@ def update_destination_options(starting_airports, current_destination):
     Input("explore-destination-filter", "value"),
     Input("explore-year-filter", "value"),
     Input("explore-month-filter", "value"),
+    Input("explore-same-country-filter", "value"),
 )
 def update_destination_charts(
-    starting_airports, destination, year, month
+    starting_airports, destination, year, month, same_country,
 ):
+    Input("explore-same-country-filter", "value"),
 
     radius = 500
 
@@ -270,6 +303,13 @@ def update_destination_charts(
         month=int(month),
         radius=radius
     )
+
+    if same_country:
+        selected_country = airport_countries.get(destination)
+
+        result = result[
+            result["to_code"].map(airport_countries) == selected_country
+        ]
 
     if result.empty:
         return go.Figure(), go.Figure()
