@@ -7,6 +7,7 @@ import components as c
 from dash_bootstrap_templates import load_figure_template
 from analysis.RQ4 import (build_nearby_destinations, create_destination_scatterplot, create_destination_polar_chart)
 import plotly.graph_objects as go
+import dash_bootstrap_components as dbc
 
 load_figure_template("zephyr")
 
@@ -30,9 +31,9 @@ layout = html.Div(
     [
         html.H2("Seasonality and distance", className=titleClassName),
 
-        # First row of filters
-        html.Div(
-            [
+        # Filters
+        c.filter_panel_component(
+            filters=[
                 c.filter_component(
                     "route-origin-filter", "Airport",
                     data.danish_airports_filter_options, None,
@@ -54,12 +55,7 @@ layout = html.Div(
                     data.year_filter_options, data.year_filter_options[-1]
                 ),
             ],
-            className="d-flex flex-row flex-wrap gap-4 align-items-end",
-        ),
-
-        # Second row of filters
-        html.Div(
-            [
+            additionalFilters=[
                 c.filter_component(
                     "route-month-filter", "Months",
                     data.month_filter_options, [],
@@ -75,18 +71,15 @@ layout = html.Div(
                     "route-top-n-filter", "Max. routes",
                     [5, 10, 20, 30], 10
                 ),
-
                 dbc.Switch(
                     id="explore-same-country-filter",
                     label="Same country only",
                     value=False
                 ),
             ],
-            className="d-flex flex-row flex-wrap gap-4 align-items-end",
+            # Explanation textbox
+            footer=c.info_box_component("", EXPLANATION),
         ),
-
-        # Explanation textbox
-        c.info_box_component("", EXPLANATION),
 
         # RQ4 Scatterplot
         c.section_component(
