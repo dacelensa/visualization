@@ -22,9 +22,6 @@ def menu_component() -> html.Div:
         [
             dash.dcc.Link("Overview", href="/", className=link_className),
             dash.dcc.Link(
-                "Route exploration", href="/route-explore", className=link_className
-            ),
-            dash.dcc.Link(
                 "Route seasonality", href="/route-seasonality", className=link_className
             ),
             dash.dcc.Link(
