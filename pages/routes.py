@@ -1,7 +1,7 @@
 from dash import html, register_page, callback, Input, Output, dcc
 import data as d
 import components as c
-from analysis.RQ2 import build_route_map
+from analysis.RQ2 import build_route_map, calculate_passenger_range
 from analysis.RQ3 import build_seasonality_scatter, build_airport_symbols
 from dash_bootstrap_templates import load_figure_template
 
@@ -36,26 +36,25 @@ layout = html.Div([
                 d.year_filter_options,
                 d.year_filter_options[-1]
             ),
+                       
             html.Div([
                 html.Label("Passenger volume",style={"margin-top": "10px", "margin-bottom": "10px"}),
                 dcc.RangeSlider(
                     id='passenger-slider',
                     min=0,
-                    max=1000000,
+                    max=1,
                     step=1,
-                    value=[0, 1000000],
-                    marks= {
-                        0: '0',
-                        250000: '250,000',
-                        500000: '500,000',
-                        750000: '750,000',
-                        1000000: '1,000,000'
-                    }
-                ), 
-                
-            ], style = {"width": "800px"}),
+                    value=[0, 1],
+                    tooltip={
+                        "placement": "top",
+                        "always_visible": True,
+                        "style": {"color": "LightSteelBlue", "fontSize": "10px"},
+                    }      
+                ),        
+            ], style = {"width": "600px"}),           
         ]
     ),
+
     c.section_component(
         "seasonality_scatter_section",
         "Seasonality and distance",
@@ -68,11 +67,27 @@ className="flex-fill p-3 d-flex flex-column gap-3"
 
 
 ### RQ2
+
+# 1st callback for setting the range slider max value based on passengers
+@callback(
+    Output("passenger-slider", "max"),
+    Output("passenger-slider", "value"),
+    Input("airport-filter", "value"),
+    Input("year-filter", "value"),
+)
+
+def update_passenger_slider(airport_codes, year):
+    pasenger_range = calculate_passenger_range(airport_codes, year, None, "PAS_BRD")
+    max_pas= pasenger_range[1]
+    slider_value = [0, max_pas]
+    return max_pas, slider_value
+
+
+# 2nd callback - Map
 @callback(
     Output("route_map", "figure"),
     Input("airport-filter", "value"),
     Input("year-filter", "value"),
-    
     Input('passenger-slider', 'value')
 )
 

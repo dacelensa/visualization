@@ -18,7 +18,7 @@ def traffic_filter(airport_codes, year, month, measure):
     filtered_traffic = d.traffic_ds[combined]
     return filtered_traffic
 
-# 
+#
 def route_data_preparation(airport_codes, year, month, measure):
     filtered_traffic = traffic_filter(airport_codes, year, month, measure)
 
@@ -54,10 +54,8 @@ AIRPORT_COLORS = {
     "EKBI": "green",  # Billund
     "EKYT": "orange",  # Aalborg
     "EKAH": "red",  # Aarhus
-    "EKEB": "red",  # Esbjerg
     "EKKA": "red",  # Karup
-    "EKRN": "red",  # Bornholm
-    "EKSB": "red"   # Sonderborg
+    "EKRN": "red",  # Bornholm   
 }
 
 MEASURE_LABELS = {
