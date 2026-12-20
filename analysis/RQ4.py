@@ -241,7 +241,8 @@ def create_destination_polar_chart(result, radius):
         color_discrete_map=airport_color_map,
         size_max=35,
         hover_name="display_name",
-            hover_data={
+        text="display_name",
+        hover_data={
             "angle": False,
             "country_name": True,
             "distance_from_destination": ":.1f",
@@ -280,5 +281,10 @@ def create_destination_polar_chart(result, radius):
     )
 
     sector_fig.update_layout(height=620)
+    sector_fig.update_traces(
+        mode="markers+text",
+        textposition="top center"
+    )
+
 
     return sector_fig

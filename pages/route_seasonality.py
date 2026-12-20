@@ -32,13 +32,13 @@ layout = html.Div(
         c.filter_panel_component(
             filters=[
                 c.filter_component(
-                    "route-origin-filter", "Airport",
+                    "route-origin-filter", "Departure",
                     data.danish_airports_filter_options, ["EKCH", "EKBI"],
                     multi=True, clearable=True
                 ),
 
                 c.filter_component(
-                    "explore-destination-filter", "Target airport",
+                    "explore-destination-filter", "Target Destination",
                     [], None, clearable=False, width="350px"
                 ),
 
