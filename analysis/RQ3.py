@@ -71,8 +71,28 @@ def build_seasonality_scatter(
             "seasonality_index": "Seasonality index",
             "origin": "Origin",
         },
-        title="Seasonality vs. distance per route from Danish airports",
+        #title="Seasonality vs. distance per route from Danish airports",
+        #subtitle= "Seasonality idx = st.dev/mean of monthly passengers",
+        # Seasonality idx = st.dev/mean of monthly passengers.
+        # High index means more passengers are concentrated in a few months.
+        # Low index close to zero mean same number of passengers every month
     )
+    fig.add_annotation(
+            text= "ⓘ",
+            xref="paper",
+            yref="paper",
+            x=0.99,
+            y=0.99,
+            showarrow=False,
+            font=dict(size=20, color="gray"),
+            hovertext=(
+                "Seasonality index = standard deviation / mean "
+                "of monthly passengers.<br>"
+                "High values indicate seasonal concentration; "
+                "low values indicate more evenly distributed traffic."
+            ),
+            hoverlabel=dict(bgcolor="white", font_size=12),
+    ),
 
     fig.update_traces(
         marker=dict(size=8, opacity=0.9, line=dict(width=0.5, color="#333333")),

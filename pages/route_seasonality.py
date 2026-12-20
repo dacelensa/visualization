@@ -13,7 +13,7 @@ load_figure_template("zephyr")
 
 titleClassName = "fw-bold fs-3 mb-2"
 
-register_page(__name__, path="/route-seasonality", name="Route seasonality")
+register_page(__name__, path="/route-seasonality", name="Route seasonality") 
 
 EXPLANATION =   [
         html.P("No airport selected = show all.", className="mb-1"),

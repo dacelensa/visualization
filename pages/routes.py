@@ -9,11 +9,11 @@ load_figure_template("zephyr")
 
 register_page(__name__, path="/routes", name="Routes Map")
 
-EXPLANATION = [
-    html.P("Seasonality idx = st.dev/mean of monthly passengers.",className="mb-1"),
-    html.P("High index means more passengers are concentrated in a few months.",className="mb-1"),
-    html.P("Low index close to zero mean same number of passengers every month.",className="mb-1"),
-    ]
+# EXPLANATION = [
+#     html.P("Seasonality idx = st.dev/mean of monthly passengers.",className="mb-1"),
+#     html.P("High index means more passengers are concentrated in a few months.",className="mb-1"),
+#     html.P("Low index close to zero mean same number of passengers every month.",className="mb-1"),
+#     ]
 
 popularAirportListStyle = {
     "padding": "0 0 0 16px",
@@ -82,7 +82,7 @@ layout = html.Div([
     c.section_component(
         "seasonality_scatter_section",
         "Seasonality and distance",
-        footer=c.info_box_component("", EXPLANATION),
+        #footer=c.info_box_component("", EXPLANATION),
         content=dcc.Graph(id="seasonality_scatter"),
         ),
     ],
