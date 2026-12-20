@@ -7,7 +7,7 @@ from dash_bootstrap_templates import load_figure_template
 
 load_figure_template("zephyr")
 
-register_page(__name__, path="/routes", name="Routes Map")
+register_page(__name__, path="/route-overview", name="Route overview")
 
 # EXPLANATION = [
 #     html.P("Seasonality idx = st.dev/mean of monthly passengers.",className="mb-1"),
