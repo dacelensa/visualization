@@ -7,7 +7,7 @@ from dash_bootstrap_templates import load_figure_template
 
 load_figure_template("zephyr")
 
-register_page(__name__, path="/routes", name="Route overview")
+register_page(__name__, path="/route-overview", name="Route overview")
 
 popularAirportListStyle = {
     "padding": "0 0 0 16px",
