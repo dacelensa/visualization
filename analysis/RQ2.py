@@ -141,7 +141,7 @@ def build_route_map(airport_codes, year, passenger_range):
             scope = 'world',
             projection_type = 'natural earth',
             projection_scale = 2,
-            center_lat = 56,
+            center_lat = 35,
             center_lon = 10,
             showland = True,
             landcolor = 'rgb(243, 243, 243)',
