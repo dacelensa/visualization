@@ -151,23 +151,26 @@ def build_route_map(airport_codes, year, passenger_range):
             framecolor = 'rgb(204, 204, 204)',
             coastlinecolor = 'rgb(204, 204, 204)',
             coastlinewidth = 1,
-            countrywidth = 1,
-            
+            countrywidth = 1
         ),
     )
 
     fig.add_annotation(
+        text="ⓘ",
         x=0.01,
-        y=0.98,
+        y=0.99,
         xref="paper",
         yref="paper",
-        text="Hover for details",
         showarrow=False,
         xanchor="left",
         yanchor="top",
         font=dict(size=14, color="#000000"),
         bgcolor="white",
-        borderpad=6
+        borderpad=6,
+        hovertext=(
+            "Hover for airport details"
+        ),
+        hoverlabel=dict(bgcolor="white", font_size=12),
     )
 
     return fig
