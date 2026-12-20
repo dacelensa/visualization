@@ -15,10 +15,10 @@ titleClassName = "fw-bold fs-3 mb-2"
 
 register_page(__name__, path="/route_seasonality", name="Destination") 
 
-EXPLANATION =   [
-        html.P("No airport selected = show all.", className="mb-1"),
-        html.P("No destination selected = busiest routes.", className="mb-1"),
-    ]
+# EXPLANATION =   [
+#         #html.P("No airport selected = show all.", className="mb-1"),
+#         #html.P("No destination selected = busiest routes.", className="mb-1"),
+#     ]
 
 # Dictionairies for dest. Airports and dest. Countries.
 destination_names = data.airports["name"].to_dict()
@@ -62,7 +62,7 @@ layout = html.Div(
             additionalFilters=[],
                 
             # Explanation textbox
-            footer=c.info_box_component("", EXPLANATION),
+            footer= None #c.info_box_component("", EXPLANATION),
         ),
 
         # RQ4 Scatterplot
