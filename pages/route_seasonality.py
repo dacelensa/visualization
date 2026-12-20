@@ -15,13 +15,11 @@ titleClassName = "fw-bold fs-3 mb-2"
 
 register_page(__name__, path="/route-seasonality", name="Route seasonality")
 
-##############
 EXPLANATION =   [
         html.P("No airport selected = show all.", className="mb-1"),
         html.P("No destination selected = busiest routes.", className="mb-1"),
         html.P("No month selected = show all.", className="mb-1"),
     ]
-#############
 
 # Dictionairies for dest. Airports and dest. Countries.
 destination_names = data.airports["name"].to_dict()
@@ -179,33 +177,6 @@ def _build_route_df(origin, destinations, start_year, end_year, months, top_n, d
         top_n=int(top_n),
     )
 
-# ### RQ3 seasonality Scatterplot
-# @callback(
-#     Output("seasonality_scatter", "figure"),
-#     Input("route-origin-filter", "value"),
-#     Input("route-destination-filter", "value"),
-#     Input("route-start-year-filter", "value"),
-#     Input("route-end-year-filter", "value"),
-#     Input("route-month-filter", "value"),
-#     #Input("hide-top-airport-seasonality", "value"),
-# )
-# def update_seasonality_scatter(origin, destinations, start_year, end_year, months, 
-#                                #hide_top_airport: bool
-#                                ):
-#     # If the user picks a start year after the end year, swap them
-#     start_year, end_year = sorted((int(start_year), int(end_year)))
-#     return build_seasonality_scatter(
-#         data.traffic_ds,
-#         data.routes,
-#         data.airports,
-#         _origin_airports(origin),
-#         start_year=start_year,
-#         end_year=end_year,
-#         months=months or None,  # empty selection = all months
-#         destinations=_destination_airport_codes(destinations),
-#         airport_symbols=build_airport_symbols(data.airports, data.danish_airports),
-#         #, hide_busiest_airport=hide_top_airport
-#     )
 
 ### RQ3 Seasonality heatmap
 @callback(

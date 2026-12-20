@@ -165,95 +165,95 @@ def build_route_heatmap(
     return fig
 
 
-#%% Line chart
-# def build_route_line_chart(
-#     df: pd.DataFrame,
-#     airport_symbols: dict[str, str],
-#     color_by: str = "route",
-# ):
-#     """
-#     df = output of build_route_monthly_ds.
-#     x = month, y = passengers per month, one line per route, marker shape = origin airport (same as the scatter plot).
+# UNUSED %% Line chart # Keep to describe as alternative visual explored
+def build_route_line_chart(
+    df: pd.DataFrame,
+    airport_symbols: dict[str, str],
+    color_by: str = "route",
+):
+    """
+    df = output of build_route_monthly_ds.
+    x = month, y = passengers per month, one line per route, marker shape = origin airport (same as the scatter plot).
 
-#     Distance is added in three ways:
-#       - routes are listed in the legend from the shortest to the longest distance
-#       - the distance is part of the legend label and the hover text
-#       - color_by="distance" colours the lines by distance (colourbar), color_by="route" gives every route its own colour
-#     Months that are not selected / not reported are gaps in the line.
-#     """
-#     if df.empty:
-#         return px.scatter(title="No routes found for the selected filters")
+    Distance is added in three ways:
+      - routes are listed in the legend from the shortest to the longest distance
+      - the distance is part of the legend label and the hover text
+      - color_by="distance" colours the lines by distance (colourbar), color_by="route" gives every route its own colour
+    Months that are not selected / not reported are gaps in the line.
+    """
+    if df.empty:
+        return px.scatter(title="No routes found for the selected filters")
 
-#     routes = df.drop_duplicates(["from_code", "to_code"]).sort_values("distance_km")
-#     all_months = pd.date_range(df["date"].min(), df["date"].max(), freq="MS")
-#     d_min, d_max = routes["distance_km"].min(), routes["distance_km"].max()
-#     palette = px.colors.qualitative.D3
+    routes = df.drop_duplicates(["from_code", "to_code"]).sort_values("distance_km")
+    all_months = pd.date_range(df["date"].min(), df["date"].max(), freq="MS")
+    d_min, d_max = routes["distance_km"].min(), routes["distance_km"].max()
+    palette = px.colors.qualitative.D3
 
-#     fig = go.Figure()
-#     for i, route in enumerate(routes.itertuples()):
-#         monthly = (
-#             df.loc[df["from_code"].eq(route.from_code) & df["to_code"].eq(route.to_code)]
-#             .set_index("date")["passengers"]
-#             .reindex(all_months)  # missing months become NaN = gap in the line
-#         )
-#         if color_by == "distance":
-#             share = (route.distance_km - d_min) / (d_max - d_min) if d_max > d_min else 0
-#             color = sample_colorscale("Viridis", [share])[0]
-#         else:
-#             color = palette[i % len(palette)]
+    fig = go.Figure()
+    for i, route in enumerate(routes.itertuples()):
+        monthly = (
+            df.loc[df["from_code"].eq(route.from_code) & df["to_code"].eq(route.to_code)]
+            .set_index("date")["passengers"]
+            .reindex(all_months)  # missing months become NaN = gap in the line
+        )
+        if color_by == "distance":
+            share = (route.distance_km - d_min) / (d_max - d_min) if d_max > d_min else 0
+            color = sample_colorscale("Viridis", [share])[0]
+        else:
+            color = palette[i % len(palette)]
 
-#         fig.add_trace(
-#             go.Scatter(
-#                 x=all_months,
-#                 y=monthly.values,
-#                 mode="lines+markers",
-#                 name=route.route_label,
-#                 text=[route.route] * len(all_months),
-#                 customdata=np.full(len(all_months), route.distance_km),
-#                 line=dict(color=color, width=1.5),
-#                 marker=dict(
-#                     symbol=airport_symbols.get(route.origin, "circle"),
-#                     size=3,
-#                     color=color,
-#                     line=dict(width=0.5, color="#333333"),
-#                 ),
-#                 connectgaps=False,
-#                 hovertemplate=(
-#                     "<b>%{text}</b><br>"
-#                     "%{x|%B %Y}<br>"
-#                     "Passengers: %{y:,.0f}<br>"
-#                     "Distance: %{customdata:,.0f} km"
-#                     "<extra></extra>"
-#                 ),
-#             )
-#         )
+        fig.add_trace(
+            go.Scatter(
+                x=all_months,
+                y=monthly.values,
+                mode="lines+markers",
+                name=route.route_label,
+                text=[route.route] * len(all_months),
+                customdata=np.full(len(all_months), route.distance_km),
+                line=dict(color=color, width=1.5),
+                marker=dict(
+                    symbol=airport_symbols.get(route.origin, "circle"),
+                    size=3,
+                    color=color,
+                    line=dict(width=0.5, color="#333333"),
+                ),
+                connectgaps=False,
+                hovertemplate=(
+                    "<b>%{text}</b><br>"
+                    "%{x|%B %Y}<br>"
+                    "Passengers: %{y:,.0f}<br>"
+                    "Distance: %{customdata:,.0f} km"
+                    "<extra></extra>"
+                ),
+            )
+        )
 
-#     if color_by == "distance":
-#         # Invisible trace that only draws the colourbar
-#         fig.add_trace(
-#             go.Scatter(
-#                 x=[None], y=[None], mode="markers", showlegend=False, hoverinfo="skip",
-#                 marker=dict(
-#                     colorscale="Viridis", cmin=d_min, cmax=d_max, color=[d_min],
-#                     showscale=True,
-#                     colorbar=dict(title="Distance (km)", orientation="h", x=0.4, xanchor="center", y=-0.28, yanchor="top", len=0.6, thickness=12),
-#                 ),
-#             )
-#         )
+    if color_by == "distance":
+        # Invisible trace that only draws the colourbar
+        fig.add_trace(
+            go.Scatter(
+                x=[None], y=[None], mode="markers", showlegend=False, hoverinfo="skip",
+                marker=dict(
+                    colorscale="Viridis", cmin=d_min, cmax=d_max, color=[d_min],
+                    showscale=True,
+                    colorbar=dict(title="Distance (km)", orientation="h", x=0.4, xanchor="center", y=-0.28, yanchor="top", len=0.6, thickness=12),
+                ),
+            )
+        )
 
-#     fig.update_layout(
-#         title="Monthly passengers per route",
-#         xaxis_title="Month",
-#         yaxis_title="Passengers per month",
-#         legend=dict(
-#             title_text="Route (shortest to longest)<br><sup>Click to show/hide, double-click to isolate</sup>",
-#             y=1, yanchor="top",
-#         ),
-#         plot_bgcolor="white",
-#         hovermode="closest",
-#     )
-#     fig.update_xaxes(showgrid=True, gridcolor="#EEEEEE", zeroline=False)
-#     fig.update_yaxes(showgrid=True, gridcolor="#EEEEEE", zeroline=False, rangemode="tozero")
-#     return fig
+    fig.update_layout(
+        title="Monthly passengers per route",
+        xaxis_title="Month",
+        yaxis_title="Passengers per month",
+        legend=dict(
+            title_text="Route (shortest to longest)<br><sup>Click to show/hide, double-click to isolate</sup>",
+            y=1, yanchor="top",
+        ),
+        plot_bgcolor="white",
+        hovermode="closest",
+    )
+    fig.update_xaxes(showgrid=True, gridcolor="#EEEEEE", zeroline=False)
+    fig.update_yaxes(showgrid=True, gridcolor="#EEEEEE", zeroline=False, rangemode="tozero")
+    return fig
 
 
