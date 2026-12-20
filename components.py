@@ -27,8 +27,8 @@ def menu_component() -> html.Div:
     }
     links = [
         ("Traffic overview", "/"),
-        ("Route overview", "/route-overview"),
-        ("Destination exploration", "/destination-exploration")
+        ("Route overview", "/routes"),
+        ("Destination exploration", "/route_seasonality")
     ]
     return dash.html.Nav(
         [
