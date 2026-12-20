@@ -167,12 +167,3 @@ def filter_panel_component(
 )
 def toggle_filters(n, is_open):
     return not is_open
-
-def info_box_component(title: str, content: list) -> html.Div:
-    """
-    Returns a light box with a title and any dash components / text as content.
-    """
-    return html.Div(
-        [html.H3(title, className="fs-5 fw-bold mb-2"), *content],
-        className="border rounded p-3 bg-light",
-    )

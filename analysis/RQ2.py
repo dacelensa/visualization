@@ -4,7 +4,6 @@ import plotly.express as px
 
 # Data preparation
 
-#
 def traffic_filter(airport_codes, year):
     airport_filter = d.traffic_ds["from_code"].isin(airport_codes)
     measure_filter = d.traffic_ds["measure"] == "PAS_BRD"
@@ -72,8 +71,6 @@ def build_most_least_popular_routes(airport_codes, year, passenger_range):
 
 #Create a map
 def build_route_map(airport_codes, year, passenger_range):
-
-##########
     df_airports = d.airports
     df_airports.head()
 
