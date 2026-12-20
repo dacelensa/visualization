@@ -31,13 +31,13 @@ layout = html.Div([
                     [
                         html.Header([
                             html.H4("Most popular routes", style={"fontSize": "20px"}),
-                            html.Span("Passengers", style={"fontSize": "10px"})
+                            html.Span("Passengers", style={"fontSize": "14px"})
                         ], className="d-flex align-items-center justify-content-between"),
                         html.Ol([], id="most-popular-routes-list", style=popularAirportListStyle),
                         html.Hr(),
                         html.Header([
                             html.H4("Least popular routes", style={"fontSize": "20px"}),
-                            html.Span("Passengers", style={"fontSize": "10px"})
+                            html.Span("Passengers", style={"fontSize": "14px"})
                         ], className="d-flex align-items-center justify-content-between"),
                         html.Ol([], id="least-popular-routes-list", style=popularAirportListStyle)
 
@@ -45,8 +45,7 @@ layout = html.Div([
                     className="border p-3 rounded-3"
                 )
             ], className="d-grid align-items-start pt-4 gap-3", style={
-                # "grid-template-columns": "minmax(0, 1fr) minmax(250px, 30%)"
-                "grid-template-columns": "100%"
+                "grid-template-columns": "minmax(0, 1fr) minmax(250px, 30%)"
             })
         ],
         filters=[

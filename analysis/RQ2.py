@@ -95,8 +95,8 @@ def build_route_map(airport_codes, year, passenger_range):
         text = df_airports['name'],
         mode = 'markers',
         marker = dict(
-            size = 2,
-            color = 'rgb(255, 0, 0)',
+            size = 3,
+            color = px.colors.qualitative.Safe[8],
             line = dict(
                 width = 3,
                 color = 'rgba(68, 68, 68, 0)'
