@@ -80,6 +80,9 @@ def build_nearby_destinations(
     nearby_routes["name"] = nearby_routes["to_code"].map(
         airports["name"]
     )
+    nearby_routes["country_name"] = nearby_routes["to_code"].map(
+        airports["country_name"]
+    )
 
     #For display purposes
     nearby_routes["display_name"] = (
@@ -236,8 +239,21 @@ def create_destination_polar_chart(result, radius):
         size="passengers",
         color="departure_code",
         color_discrete_map=airport_color_map,
+        size_max=35,
         hover_name="display_name",
-        size_max=35
+            hover_data={
+            "angle": False,
+            "country_name": True,
+            "distance_from_destination": ":.1f",
+            "passengers": ":,",
+            "departure_code": True
+        },
+        labels={
+            "country_name": "Country",    
+            "distance_from_destination": "Distance (km)",
+            "passengers": "Passengers",
+            "departure_code": "Departure airport"
+        }
     )
 
     sector_fig.update_polars(
@@ -263,6 +279,6 @@ def create_destination_polar_chart(result, radius):
         )
     )
 
-    sector_fig.update_layout(height=650)
+    sector_fig.update_layout(height=620)
 
     return sector_fig
