@@ -42,9 +42,10 @@ layout = html.Div([
                         html.Ol([], id="least-popular-routes-list", style=popularAirportListStyle)
 
                     ],
-                    className="border p-3 rounded-3"
+                    className="border p-3 rounded-3",
+                    style={"marginTop": "48px"}
                 )
-            ], className="d-grid align-items-start pt-4 gap-3", style={
+            ], className="d-grid align-items-start gap-3", style={
                 "grid-template-columns": "minmax(0, 1fr) minmax(250px, 30%)"
             })
         ],

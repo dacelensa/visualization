@@ -132,7 +132,6 @@ def build_route_map(airport_codes, year, passenger_range):
         )
 
     fig.update_layout(
-        title_text = 'Traffic routes<br>(Hover for airport names or connections)',
         showlegend = False,
         height = 700,
         margin = dict(l=0, r=0, t=50, b=0),
@@ -155,6 +154,20 @@ def build_route_map(airport_codes, year, passenger_range):
             countrywidth = 1,
             
         ),
+    )
+
+    fig.add_annotation(
+        x=0.01,
+        y=0.98,
+        xref="paper",
+        yref="paper",
+        text="Hover for details",
+        showarrow=False,
+        xanchor="left",
+        yanchor="top",
+        font=dict(size=14, color="#000000"),
+        bgcolor="white",
+        borderpad=6
     )
 
     return fig
