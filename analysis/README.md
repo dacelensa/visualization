@@ -29,3 +29,18 @@
     }
 }
 ```
+
+## Airport distance
+```
+[
+    {
+        "FromCode": "<From Airport Code>",
+        "ToCode": "<To Airport Code>",
+        "FromLatitude": <float>,
+        "FromLongitude": <float>,
+        "ToLatitude": <float>,
+        "ToLongitude": <float>,
+        "DistanceKm": <float>
+    }
+]
+```
