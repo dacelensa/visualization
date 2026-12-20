@@ -66,19 +66,19 @@ layout = html.Div(
         ),
 
         # RQ4 Scatterplot
-        c.section_component(
-            "destination-scatter-section",
-            "Explore alternative destinations",
-            html.Div([
-                html.P(
-                    "Explore alternative destinations within 500 km from the chosen destination. "
-                    "Each point represents one route. Each shape represents a danish airport. "
-                    "The higher up, the more passengers the route had within the chosen timespan. "
-                    "The further to the right the point is, the further away it is from the chosen destination."
-                ),
-            dcc.Graph(id="destination_scatterplot"),
-        ]),
-        ),
+        #c.section_component(
+        #    "destination-scatter-section",
+        #    "Explore alternative destinations",
+        #    html.Div([
+        #        html.P(
+        #            "Explore alternative destinations within 500 km from the chosen destination. "
+        #            "Each point represents one route. Each shape represents a danish airport. "
+        #            "The higher up, the more passengers the route had within the chosen timespan. "
+        #            "The further to the right the point is, the further away it is from the chosen destination."
+        #        ),
+        #    dcc.Graph(id="destination_scatterplot"),
+        #]),
+        #),
 
         # RQ4 Polar chart
         c.section_component(
@@ -195,7 +195,6 @@ def update_target_airport_options(origin, current_destination):
 
 ### RQ4 Visualizations
 @callback(
-    Output("destination_scatterplot", "figure"),
     Output("destination_polar_chart", "figure"),
     Input("route-origin-filter", "value"),
     Input("route-start-year-filter", "value"),
@@ -209,7 +208,7 @@ def update_destination_charts(
     radius = 500
 
     if destination is None:
-        return go.Figure(), go.Figure()
+        return go.Figure()
 
     start_year, end_year = sorted((int(start_year), int(end_year)))
 
@@ -233,9 +232,6 @@ def update_destination_charts(
         ]
 
     if result.empty:
-        return go.Figure(), go.Figure()
+        return go.Figure()
 
-    return (
-        create_destination_scatterplot(result),
-        create_destination_polar_chart(result, radius)
-    )
+    return create_destination_polar_chart(result, radius)
