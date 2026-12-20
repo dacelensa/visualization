@@ -2,21 +2,9 @@ import pandas as pd
 from haversine import haversine, Unit
 import numpy as np
 import plotly.express as px
-
+import plotly.graph_objects as go
 ### CLEAN ANALYSIS CODE ###
 
-# Colour palette
-analogous_palette = [
-    "#34456B",
-    "#4C78A8",
-    "#5DA5A3",
-    "#72B7B2",
-    "#8CD17D",
-    "#B7E075",
-    "#E0C775"
-]
-
-# Danish airport codes
 iata_codes = {
     "EKCH": "CPH",
     "EKBI": "BLL",
@@ -27,6 +15,32 @@ iata_codes = {
     "EKRN": "RNN",
     "EKSB": "SGD"
 }
+
+AIRPORT_COLORS = {
+    "EKCH": px.colors.qualitative.Safe[4],
+    "EKBI": px.colors.qualitative.Safe[3],
+    "EKYT": px.colors.qualitative.Safe[7],
+    "EKAH": px.colors.qualitative.Safe[8],
+    "EKRN": px.colors.qualitative.Safe[6],
+}
+
+airport_color_map = {
+    iata_codes[code]: color
+    for code, color in AIRPORT_COLORS.items()
+}
+
+symbols = [
+    "circle",
+    "square",
+    "diamond",
+    "cross",
+    "star",
+    "triangle-up",
+    "triangle-down",
+    "x"
+]
+
+symbol_map = dict(zip(iata_codes.values(), symbols))
 
 ### ANALYSIS ###
 
@@ -135,20 +149,18 @@ def create_destination_scatterplot(result):
         plot_data,
         x="distance_from_destination",
         y="passengers",
-        color="plot_color",
-        symbol="departure_code",
+        color="departure_code",
         hover_name="display_name",
         text="display_name",
-        color_discrete_map={
-            "Selected": "#664972"
-        },
-        color_discrete_sequence=analogous_palette,
+        color_discrete_map=airport_color_map,
         labels={
             "distance_from_destination": "Distance from selected destination (km)",
             "passengers": "Number of passengers",
             "departure_code": "Departure airport",
             "destination_type": "Destination type"
         },
+        symbol="departure_code",
+        symbol_map=symbol_map,
         
     )
 
@@ -157,8 +169,28 @@ def create_destination_scatterplot(result):
         textposition="top center"
     )
 
-    fig.update_layout(height=550)
-    fig.update_layout(showlegend=False)
+    fig.update_traces(showlegend=False)
+    for airport in plot_data["departure_code"].unique():
+        fig.add_trace(
+            go.Scatter(
+                x=[None],
+                y=[None],
+                mode="markers",
+                marker=dict(
+                    symbol=symbol_map[airport],
+                    color="gray",
+                    size=13
+                ),
+                name=airport,
+                showlegend=True
+            )
+        )
+
+        fig.update_layout(
+            height=550,
+            showlegend=True,
+            legend_title_text="Departure airport"
+        )
 
     return fig
 
@@ -189,10 +221,10 @@ def create_destination_polar_chart(result, radius):
         angles = np.linspace(
             start_angle,
             end_angle,
-            number_of_routes + 2
+            number_of_routes + 2 #2 extra angles are generated, so we can remove the start and end later without losing important angles
         )
 
-        # Remove the sector boundaries
+        # Remove the sector boundaries, to prevent circles to appear across 2 different boundaries.
         angles = angles[1:-1]
         polar_data.loc[mask, "angle"] = angles
 
@@ -204,6 +236,7 @@ def create_destination_polar_chart(result, radius):
         theta="angle",
         size="passengers",
         color="departure_code",
+        color_discrete_map=airport_color_map,
         hover_name="display_name",
         size_max=35
     )
@@ -222,6 +255,6 @@ def create_destination_polar_chart(result, radius):
     angularaxis_showgrid=False
 )
 
-    sector_fig.update_layout(height=550)
+    sector_fig.update_layout(height=650)
 
     return sector_fig
