@@ -7,7 +7,7 @@ import components as c
 from dash_bootstrap_templates import load_figure_template
 from analysis.RQ4 import (build_nearby_destinations, create_destination_scatterplot, create_destination_polar_chart)
 import plotly.graph_objects as go
-import dash_bootstrap_components as dbc
+
 
 load_figure_template("zephyr")
 
@@ -18,7 +18,6 @@ register_page(__name__, path="/destination-exploration", name="Destination")
 EXPLANATION =   [
         html.P("No airport selected = show all.", className="mb-1"),
         html.P("No destination selected = busiest routes.", className="mb-1"),
-        html.P("No month selected = show all.", className="mb-1"),
     ]
 
 # Dictionairies for dest. Airports and dest. Countries.
@@ -111,26 +110,19 @@ def _origin_airports(origin_codes):
 
     return list(origin_codes)
 
-def _destination_airport_codes(selected_countries: list[str] | None) -> list[str] | None:
-    #    Convert selected destination country names into airport codes.
-    if not selected_countries:
-        return None
 
-    return data.airports.loc[data.airports["country_name"].isin(selected_countries)].index.tolist()
 
 ### RQ3 Seasonality page filters
 
 def _build_route_df(origin, start_year, end_year, destination=None, same_country=False):
     start_year, end_year = sorted((int(start_year), int(end_year)))
     destination_codes = None
-    # if same country is enabled, show airports in the same country.
-    # if target airport is selected, show routes to that specific airport.
-    # if no target airport selected, use the existing country filter.
+
     if destination:
         if same_country:
             country = airport_countries.get(destination)
 
-            codes = data.airports.loc[
+            destination_codes = data.airports.loc[
                 data.airports["country"] == country
             ].index.tolist()
         else:
