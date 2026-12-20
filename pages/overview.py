@@ -238,7 +238,13 @@ def update_traffic_growth(airport_codes: list[str]):
             base=baselineValue,  
             textposition="outside",
             textfont=dict(size=13, color=px.colors.qualitative.Safe[10]),
-            cliponaxis=False
+            cliponaxis=False,
+            hovertemplate=(
+                "Year: %{x}<br>"
+                "<b>Index: %{y}</b><br>"
+                "Growth: %{fullData.name}<br>"
+                "<extra></extra>"
+                )
         )
 
         fig.add_hline(
