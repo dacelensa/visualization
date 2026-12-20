@@ -10,8 +10,9 @@ load_figure_template("zephyr")
 register_page(__name__, path="/route-overview", name="Route overview")
 
 popularAirportListStyle = {
-    "padding": "0 0 0 16px",
-    "margin": "0"
+    "padding": "0",
+    "margin": "0",
+    "listStyleType": "none"
 }
 
 layout = html.Div([
@@ -26,17 +27,17 @@ layout = html.Div([
                         html.Header([
                             html.H4("Most popular routes", style={"fontSize": "20px"}),
                             html.Span("Passengers", style={"fontSize": "14px"})
-                        ], className="d-flex align-items-center justify-content-between"),
-                        html.Ol([], id="most-popular-routes-list", style=popularAirportListStyle),
+                        ], className="d-flex align-items-center justify-content-between px-3"),
+                        html.Ol([], id="most-popular-routes-list", className="px-2", style=popularAirportListStyle),
                         html.Hr(),
                         html.Header([
                             html.H4("Least popular routes", style={"fontSize": "20px"}),
                             html.Span("Passengers", style={"fontSize": "14px"})
-                        ], className="d-flex align-items-center justify-content-between"),
-                        html.Ol([], id="least-popular-routes-list", style=popularAirportListStyle)
+                        ], className="d-flex align-items-center justify-content-between px-3"),
+                        html.Ol([], id="least-popular-routes-list", className="px-2", style=popularAirportListStyle)
 
                     ],
-                    className="border p-3 rounded-3",
+                    className="border py-3 rounded-3",
                     style={"marginTop": "48px"}
                 )
             ], className="d-grid align-items-start gap-3", style={
@@ -93,31 +94,35 @@ def update_popular_routes(airport_codes, year):
 
     passengerCountClassName = "fs-md fw-bold"
     airportNameClassName = "fs-md"
-    listItemClassName = "d-flex align-items-baseline justify-content-between gap-3"
+    listItemClassName = "d-flex align-items-baseline justify-content-between gap-3 mb-1 px-2 py-1"
+    listItemStyle = {
+        "backgroundColor": "#f4f4f4",
+        "borderRadius": "8px"
+    }
 
     top_10_routes = []
-    for _, row in top_routes.iterrows():
+    for i, (_, row) in enumerate(top_routes.iterrows()):
         passengers = row["passengers"]
         from_airport_name = d.airports.loc[row["from_code"], "name"]
         to_airport_name = d.airports.loc[row["to_code"], "name"]
         top_10_routes.append(html.Li(html.Div([
             html.Div([
-                html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
+                html.Span(f"{i + 1}. "), html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
             ]),
             html.Span(passengers, className=passengerCountClassName)
-        ], className=listItemClassName)))
+        ], className=listItemClassName), style=listItemStyle if i % 2 != 0 else None))
 
     bottom_10_routes = []
-    for _, row in bottom_routes.iterrows():
+    for i, (_, row) in enumerate(bottom_routes.iterrows()):
         passengers = row["passengers"]
         from_airport_name = d.airports.loc[row["from_code"], "name"]
         to_airport_name = d.airports.loc[row["to_code"], "name"]
         bottom_10_routes.append(html.Li(html.Div([
             html.Div([
-                html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
+                html.Span(f"{i + 1}. "), html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
             ]),
             html.Span(passengers, className=passengerCountClassName)
-        ], className=listItemClassName)))
+        ], className=listItemClassName), style=listItemStyle if i % 2 != 0 else None))
 
     return top_10_routes, bottom_10_routes
 

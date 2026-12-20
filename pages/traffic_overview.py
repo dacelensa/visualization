@@ -20,8 +20,8 @@ titleClassName = "fw-bold fs-3 mb-2"
 def create_increase_decrease_legend():
     return html.Div([
         html.Div([
-            html.Div(style={"backgroundColor": color, "width": "14px", "height": "14px", "borderRadius": "4px"}),
-            html.Span(label, style={"fontSize": "14px", "lineHeight": "1"})
+            html.Div(style={"background-color": color, "width": "14px", "height": "14px", "border-radius": "4px"}),
+            html.Span(label, style={"font-size": "14px", "line-height": "1"})
         ], className="d-flex gap-1 align-items-center")
         for label, color in [("Decrease", trafficGrowthDecreaseColor), ("Increase", trafficGrowthIncreaseColor)]
     ], className="d-flex gap-4 align-items-center")
@@ -42,7 +42,7 @@ layout = html.Div(
                             c.filter_component("arrivals-departures-year-filter", "Year", data.year_filter_options, data.year_filter_options[-1]),
                             dbc.Switch(
                                 id="hide-top-airport",
-                                label="Hide busiest airport/Copenhagen airport",
+                                label="Hide busiest airport (Copenhagen airport)",
                                 value=False,
                             ),
                         ]
@@ -57,7 +57,8 @@ layout = html.Div(
                             html.Header(
                                 [
                                     html.Span("Missing index = no data available", style=dict({
-                                        
+                                        "font-size": "14px",
+                                        "color": px.colors.qualitative.Safe[10]
                                     })),
                                     create_increase_decrease_legend(),
                                 ],
