@@ -1,7 +1,7 @@
 from dash import html, register_page, callback, Input, Output, dcc
 import data as d
 import components as c
-from analysis.RQ2 import build_route_map, calculate_passenger_range, build_most_least_popular_routes
+from analysis.RQ2 import build_route_map, build_most_least_popular_routes
 from analysis.RQ3 import build_seasonality_scatter, build_airport_symbols
 from dash_bootstrap_templates import load_figure_template
 
@@ -57,19 +57,7 @@ layout = html.Div([
                 "Year", 
                 d.year_filter_options,
                 d.year_filter_options[-1]
-            ),
-                       
-            html.Div([
-                html.Label("Passenger volume",style={"margin-top": "10px", "margin-bottom": "10px"}),
-                dcc.RangeSlider(
-                    id='passenger-slider',
-                    min=0,
-                    max=1,
-                    step=1,
-                    value=[0, 1],
-                       
-                ),        
-            ], style = {"width": "600px"}),           
+            ),          
         ]
     ),
 
@@ -84,71 +72,54 @@ className="flex-fill p-3 d-flex flex-column gap-3"
 
 
 ### RQ2
-# 1st callback for setting the range slider max value based on passengers
-@callback(
-    Output("passenger-slider", "max"),
-    Output("passenger-slider", "value"),
-    Input("airport-filter", "value"),
-    Input("year-filter", "value"),
-)
-
-def update_passenger_slider(airport_codes, year):
-    pasenger_range = calculate_passenger_range(airport_codes, year)
-    max_pas= pasenger_range[1]
-    slider_value = [0, max_pas]
-    return max_pas, slider_value
-
-
-# 2nd callback - Map
+# Callback - Map
 @callback(
     Output("route_map", "figure"),
     Input("airport-filter", "value"),
-    Input("year-filter", "value"),
-    Input('passenger-slider', 'value')
+    Input("year-filter", "value")
 )
-def update_route_map(airport_codes, year, passenger_range):
-    return build_route_map(airport_codes, year, passenger_range)
+def update_route_map(airport_codes, year):
+    return build_route_map(airport_codes, year)
 
 # Top and Bottom routes
 @callback(
     Output("most-popular-routes-list", "children"),
     Output("least-popular-routes-list", "children"),
     Input("airport-filter", "value"),
-    Input("year-filter", "value"),
-    Input('passenger-slider', 'value')
+    Input("year-filter", "value")
 )
-def update_popular_routes(airport_codes, year, passenger_range):
-    top_5, bottom_5 = build_most_least_popular_routes(airport_codes, year, passenger_range)
+def update_popular_routes(airport_codes, year):
+    top_routes, bottom_routes = build_most_least_popular_routes(airport_codes, year)
 
     passengerCountClassName = "fs-md fw-bold"
     airportNameClassName = "fs-md"
     listItemClassName = "d-flex align-items-baseline justify-content-between gap-3"
 
-    top_5_routes = []
-    for _, row in top_5.iterrows():
+    top_10_routes = []
+    for _, row in top_routes.iterrows():
         passengers = row["passengers"]
         from_airport_name = d.airports.loc[row["from_code"], "name"]
         to_airport_name = d.airports.loc[row["to_code"], "name"]
-        top_5_routes.append(html.Li(html.Div([
+        top_10_routes.append(html.Li(html.Div([
             html.Div([
                 html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
             ]),
             html.Span(passengers, className=passengerCountClassName)
         ], className=listItemClassName)))
 
-    bottom_5_routes = []
-    for _, row in bottom_5.iterrows():
+    bottom_10_routes = []
+    for _, row in bottom_routes.iterrows():
         passengers = row["passengers"]
         from_airport_name = d.airports.loc[row["from_code"], "name"]
         to_airport_name = d.airports.loc[row["to_code"], "name"]
-        bottom_5_routes.append(html.Li(html.Div([
+        bottom_10_routes.append(html.Li(html.Div([
             html.Div([
                 html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
             ]),
             html.Span(passengers, className=passengerCountClassName)
         ], className=listItemClassName)))
 
-    return top_5_routes, bottom_5_routes
+    return top_10_routes, bottom_10_routes
 
 
 ### RQ3 seasonality Scatterplot

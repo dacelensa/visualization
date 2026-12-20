@@ -35,16 +35,6 @@ def route_data_preparation(airport_codes, year):
 
     return route_data
 
-#calculate passenger range for the slider
-def calculate_passenger_range(airport_codes, year):
-    route_data = route_data_preparation(airport_codes, year)
-
-    if route_data.empty:
-        return 0, 0
-
-    return 0, int(route_data["passengers"].max())
-
-
 AIRPORT_COLORS = {
     "EKCH": px.colors.qualitative.Safe[4],      # Copenhagen
     "EKBI": px.colors.qualitative.Safe[3],      # Billund
@@ -55,32 +45,22 @@ AIRPORT_COLORS = {
 
 
 #Create most and least popular routes
-def build_most_least_popular_routes(airport_codes, year, passenger_range):
+def build_most_least_popular_routes(airport_codes, year):
     df_flight_paths = route_data_preparation(airport_codes, year)
-    min_passengers, max_passengers = passenger_range
-
-    # Filter min/max range
-    df_flight_paths = df_flight_paths[
-            (df_flight_paths['passengers'] >= min_passengers) & (df_flight_paths['passengers'] <= max_passengers)].reset_index(drop=True)
 
     # Top and bottom 5
-    top_5 = df_flight_paths.nlargest(5, "passengers")
-    bottom_5 = df_flight_paths.nsmallest(5, "passengers")
+    top_routes = df_flight_paths.nlargest(10, "passengers")
+    bottom_routes = df_flight_paths.nsmallest(10, "passengers")
 
-    return top_5, bottom_5
+    return top_routes, bottom_routes
 
 #Create a map
-def build_route_map(airport_codes, year, passenger_range):
+def build_route_map(airport_codes, year):
     df_airports = d.airports
     df_airports.head()
 
     df_flight_paths = route_data_preparation(airport_codes, year)
     df_flight_paths.head()
-
-    min_passengers, max_passengers = passenger_range
-    
-    df_flight_paths = df_flight_paths[
-        (df_flight_paths['passengers'] >= min_passengers) & (df_flight_paths['passengers'] <= max_passengers)].reset_index(drop=True)
 
     fig = go.Figure()
 
