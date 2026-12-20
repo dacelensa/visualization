@@ -157,7 +157,7 @@ def build_route_map(airport_codes, year, passenger_range):
 
     fig.add_annotation(
         text="ⓘ",
-        x=0.01,
+        x=0.97,
         y=0.99,
         xref="paper",
         yref="paper",
