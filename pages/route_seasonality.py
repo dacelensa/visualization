@@ -52,29 +52,16 @@ layout = html.Div(
                     "route-end-year-filter", "To year",
                     data.year_filter_options, data.year_filter_options[-1]
                 ),
-            ],
-            additionalFilters=[
-                c.filter_component(
-                    "route-month-filter", "Months",
-                    data.month_filter_options, [],
-                    multi=True, clearable=True, width="350px"
-                ),
 
-                c.filter_component(
-                    "route-destination-filter", "Countries (optional)",
-                    [], [], multi=True, clearable=True, width="350px"
-                ),
-
-                c.filter_component(
-                    "route-top-n-filter", "Max. routes",
-                    [5, 10, 20, 30], 10
-                ),
                 dbc.Switch(
                     id="explore-same-country-filter",
                     label="Same country only",
                     value=False
                 ),
             ],
+            
+            additionalFilters=[],
+                
             # Explanation textbox
             footer=c.info_box_component("", EXPLANATION),
         ),
@@ -132,19 +119,10 @@ def _destination_airport_codes(selected_countries: list[str] | None) -> list[str
     return data.airports.loc[data.airports["country_name"].isin(selected_countries)].index.tolist()
 
 ### RQ3 Seasonality page filters
-@callback(
-    Output("route-destination-filter", "options"),
-    Output("route-destination-filter", "value"),
-    Input("route-origin-filter", "value"),
-)
-def update_destination_options(origin_code: str | None):
-    # New airport -> new list of destinations, and clear the old selection
-    return dm.build_destination_country_filter_options(data.traffic_ds, data.airports, _origin_airports(origin_code)), []
 
-
-def _build_route_df(origin, destinations, start_year, end_year, months, top_n, destination=None, same_country=False):
+def _build_route_df(origin, start_year, end_year, destination=None, same_country=False):
     start_year, end_year = sorted((int(start_year), int(end_year)))
-    destination_codes = _destination_airport_codes(destinations)
+    destination_codes = None
     # if same country is enabled, show airports in the same country.
     # if target airport is selected, show routes to that specific airport.
     # if no target airport selected, use the existing country filter.
@@ -156,15 +134,8 @@ def _build_route_df(origin, destinations, start_year, end_year, months, top_n, d
                 data.airports["country"] == country
             ].index.tolist()
         else:
-            codes = [destination]
+            destination_codes = [destination]
 
-        if destination_codes is None:
-            destination_codes = codes
-        else:
-            destination_codes = [
-                code for code in codes
-                if code in destination_codes
-            ]
     return dm.build_route_monthly_ds(
         data.traffic_ds,
         data.routes,
@@ -173,8 +144,8 @@ def _build_route_df(origin, destinations, start_year, end_year, months, top_n, d
         destinations=destination_codes,
         start_year=start_year,
         end_year=end_year,
-        months=months or None,
-        top_n=int(top_n),
+        months=None,
+        top_n=10,
     )
 
 
@@ -182,17 +153,16 @@ def _build_route_df(origin, destinations, start_year, end_year, months, top_n, d
 @callback(
     Output("route_heatmap", "figure"),
     Input("route-origin-filter", "value"),
-    Input("route-destination-filter", "value"),
     Input("route-start-year-filter", "value"),
     Input("route-end-year-filter", "value"),
-    Input("route-month-filter", "value"),
-    Input("route-top-n-filter", "value"),
     Input("explore-destination-filter", "value"),
-    Input("explore-same-country-filter", "value")
-    #Input("route-heatmap-log-scale", "value"),
+    Input("explore-same-country-filter", "value"),
 )
-def update_route_heatmap(origin, destinations, start_year, end_year, months, top_n, destination, same_country):
-    df = _build_route_df(origin, destinations, start_year, end_year, months, top_n, destination, same_country)
+def update_route_heatmap(origin, start_year, end_year, destination, same_country):
+
+    df = _build_route_df(
+        origin, start_year, end_year, destination, same_country
+    )
 
     if df.empty:
         return go.Figure()
@@ -204,10 +174,9 @@ def update_route_heatmap(origin, destinations, start_year, end_year, months, top
     Output("explore-destination-filter", "options"),
     Output("explore-destination-filter", "value"),
     Input("route-origin-filter", "value"),
-    Input("route-destination-filter", "value"),
     State("explore-destination-filter", "value"),
 )
-def update_target_airport_options(origin, countries, current_destination):
+def update_target_airport_options(origin, current_destination):
 
     starting_airports = _origin_airports(origin)
 
@@ -219,11 +188,6 @@ def update_target_airport_options(origin, countries, current_destination):
     available_airports = data.airports.loc[
         data.airports.index.isin(destination_codes)
     ]
-
-    if countries:
-        available_airports = available_airports.loc[
-            available_airports["country_name"].isin(countries)
-        ]
 
     options = [
         {"label": destination_names.get(code, code), "value": code}
@@ -242,16 +206,13 @@ def update_target_airport_options(origin, countries, current_destination):
     Output("destination_scatterplot", "figure"),
     Output("destination_polar_chart", "figure"),
     Input("route-origin-filter", "value"),
-    Input("route-destination-filter", "value"),
     Input("route-start-year-filter", "value"),
     Input("route-end-year-filter", "value"),
-    Input("route-month-filter", "value"),
     Input("explore-destination-filter", "value"),
     Input("explore-same-country-filter", "value"),
 )
 def update_destination_charts(
-    origin, countries, start_year, end_year,
-    months, destination, same_country
+    origin, start_year, end_year, destination, same_country
 ):
     radius = 500
 
@@ -268,16 +229,9 @@ def update_destination_charts(
         destination=destination,
         start_year=start_year,
         end_year=end_year,
-        months=months or None,
+        months=None,
         radius=radius
     )
-
-    if countries:
-        result = result[
-            result["to_code"].isin(
-                _destination_airport_codes(countries)
-            )
-        ]
 
     if same_country:
         selected_country = airport_countries.get(destination)
