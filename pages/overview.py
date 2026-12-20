@@ -55,8 +55,13 @@ layout = html.Div(
                         "Traffic growth",
                         content=html.Div([
                             html.Header(
-                                create_increase_decrease_legend(),
-                                className="d-flex justify-content-end align-items-center pt-2"
+                                [
+                                    html.Span("Missing index = no data available", style=dict({
+                                        
+                                    })),
+                                    create_increase_decrease_legend(),
+                                ],
+                                className="d-flex justify-content-between align-items-center pt-2"
                             ),
                             html.Div(id="traffic_growth_graphs", style={
                                 "display": "grid",
