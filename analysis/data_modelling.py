@@ -57,14 +57,6 @@ def build_airports_ds(traffic_ds: dict, airports_ds: pd.DataFrame):
     airports = airports_ds.loc[list(resolved_codes.values())].copy()
     airports.index = pd.Index(list(resolved_codes), name="code")
 
-    # Sanity check: Verify that all airport codes are present and we have all information
-    missing_codes = airport_codes - set(airports.index)
-
-    if missing_codes:
-        print(
-            f"[Warning] Some airport codes are missing: {', '.join(sorted(missing_codes))}"
-        )
-
     # Add country names based on ISO country codes
     airports["country_name"] = airports["country"].map(abbrev_to_country)
 
