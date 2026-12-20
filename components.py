@@ -140,7 +140,8 @@ def filter_panel_component(
                                 color="secondary",
                                 outline=True,
                                 n_clicks=0,
-                                className="mb-2"
+                                className="mb-2",
+                                style={"display": "none"} if not additionalFilters else {},
                             ),
                             dbc.Collapse(
                                 html.Div(additionalFilters, className=filtersRowClassName),
