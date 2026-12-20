@@ -231,7 +231,6 @@ def create_destination_polar_chart(result, radius):
         angles = angles[1:-1]
         polar_data.loc[mask, "angle"] = angles
 
-    print(polar_data[["departure_code", "display_name", "angle"]])
     sector_fig = px.scatter_polar(
         polar_data,
         r="distance_from_destination",

@@ -216,7 +216,6 @@ def build_route_seasonality_ds(
         for year in range(start_year, end_year + 1)
         for month in months
     ]
-    # print(f"Filtering traffic_ds for periods: {periods}")
 
     ### Filter traffic_ds for selected periods, entry airports, and measures
     selected = (
@@ -238,8 +237,6 @@ def build_route_seasonality_ds(
     rows = filtered_traffic[
         ["from_code", "to_code", "period", "passengers"]
     ].reset_index(drop=True)
-    # print(f"Filtered traffic_ds has {len(rows)} rows for {len(rows[['from_code', 'to_code']].drop_duplicates())} unique routes.")
-    # print(f"Filtered traffic_ds head: \n{rows.head(5)}")
 
     ### Pivot table -- one row per route, one column per measure and period, fill missing months with 0
     monthly = rows.pivot_table(
@@ -250,8 +247,7 @@ def build_route_seasonality_ds(
     ).reindex(columns=periods)
     if fill_missing_months:
         monthly = monthly.fillna(0)
-    # print(f"monthly:\n {monthly.head(5)}")
-    
+
     mean = monthly.mean(axis=1)
     route_seasonality = pd.DataFrame(
         {
@@ -260,7 +256,6 @@ def build_route_seasonality_ds(
         }
     ).reset_index()
     
-    # print(f"route_seasonality:\n {route_seasonality.head(5)}")
     return route_seasonality
 
 #%% ### DS for seasonality (scatterplot)
@@ -290,7 +285,6 @@ def build_merged_distance_seasonality_ds(
         on=["from_code", "to_code"],
         how="inner",
     )
-    # print(merged_df.head(5))
 
     merged_df["origin"] = merged_df["from_code"].map(airports["name"])
     merged_df["destination"] = merged_df["to_code"].map(airports["name"])
