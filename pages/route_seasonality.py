@@ -1,11 +1,11 @@
 from dash import html, register_page, callback, Input, Output, State, dcc
-from analysis.RQ3 import build_route_heatmap
+from analysis.RQ3 import build_route_heatmap, build_route_monthly_ds
 from analysis import data_modelling as dm
 import data
 import dash_bootstrap_components as dbc
 import components as c
 from dash_bootstrap_templates import load_figure_template
-from analysis.RQ4 import (build_nearby_destinations, create_destination_scatterplot, create_destination_polar_chart)
+from analysis.RQ4 import (build_nearby_destinations, create_destination_polar_chart)
 import plotly.graph_objects as go
 
 
@@ -128,7 +128,7 @@ def _build_route_df(origin, start_year, end_year, destination=None, same_country
         else:
             destination_codes = [destination]
 
-    return dm.build_route_monthly_ds(
+    return build_route_monthly_ds(
         data.traffic_ds,
         data.routes,
         data.airports,
