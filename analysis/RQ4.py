@@ -229,7 +229,6 @@ def create_destination_polar_chart(result, radius):
         polar_data.loc[mask, "angle"] = angles
 
     print(polar_data[["departure_code", "display_name", "angle"]])
-
     sector_fig = px.scatter_polar(
         polar_data,
         r="distance_from_destination",
@@ -242,18 +241,27 @@ def create_destination_polar_chart(result, radius):
     )
 
     sector_fig.update_polars(
-    radialaxis_range=[0, radius],
-    radialaxis_dtick=100,
-    radialaxis_ticksuffix=" km",
-
-    angularaxis_tickmode="array",
-    angularaxis_tickvals=[
-        (i + 0.5) * sector_width
-        for i in range(len(departures))
-    ],
-    angularaxis_ticktext=list(departures),
-    angularaxis_showgrid=False
-)
+        radialaxis=dict(
+            range=[0, radius],
+            dtick=100,
+            ticksuffix=" km",
+            showgrid=True,
+            gridcolor="#B0B0B0",
+            gridwidth=1.5
+        ),
+        angularaxis=dict(
+            tickmode="array",
+            tickvals=[
+                (i + 0.5) * sector_width
+                for i in range(len(departures))
+            ],
+            ticktext=list(departures),
+            showgrid=False,
+            showline=True,
+            linecolor="#B0B0B0",
+            linewidth=1.5
+        )
+    )
 
     sector_fig.update_layout(height=650)
 
