@@ -15,11 +15,6 @@ titleClassName = "fw-bold fs-3 mb-2"
 
 register_page(__name__, path="/route_seasonality", name="Destination") 
 
-# EXPLANATION =   [
-#         #html.P("No airport selected = show all.", className="mb-1"),
-#         #html.P("No destination selected = busiest routes.", className="mb-1"),
-#     ]
-
 # Dictionairies for dest. Airports and dest. Countries.
 destination_names = data.airports["name"].to_dict()
 airport_countries = data.airports["country"].to_dict()
@@ -62,23 +57,8 @@ layout = html.Div(
             additionalFilters=[],
                 
             # Explanation textbox
-            footer= None #c.info_box_component("", EXPLANATION),
+            footer= None
         ),
-
-        # RQ4 Scatterplot
-        #c.section_component(
-        #    "destination-scatter-section",
-        #    "Explore alternative destinations",
-        #    html.Div([
-        #        html.P(
-        #            "Explore alternative destinations within 500 km from the chosen destination. "
-        #            "Each point represents one route. Each shape represents a danish airport. "
-        #            "The higher up, the more passengers the route had within the chosen timespan. "
-        #            "The further to the right the point is, the further away it is from the chosen destination."
-        #        ),
-        #    dcc.Graph(id="destination_scatterplot"),
-        #]),
-        #),
 
         # RQ4 Polar chart
         c.section_component(
@@ -113,7 +93,6 @@ def _origin_airports(origin_codes):
 
 
 ### RQ3 Seasonality page filters
-
 def _build_route_df(origin, start_year, end_year, destination=None, same_country=False):
     start_year, end_year = sorted((int(start_year), int(end_year)))
     destination_codes = None

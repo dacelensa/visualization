@@ -9,12 +9,6 @@ load_figure_template("zephyr")
 
 register_page(__name__, path="/routes", name="Route overview")
 
-# EXPLANATION = [
-#     html.P("Seasonality idx = st.dev/mean of monthly passengers.",className="mb-1"),
-#     html.P("High index means more passengers are concentrated in a few months.",className="mb-1"),
-#     html.P("Low index close to zero mean same number of passengers every month.",className="mb-1"),
-#     ]
-
 popularAirportListStyle = {
     "padding": "0 0 0 16px",
     "margin": "0"
@@ -82,7 +76,6 @@ layout = html.Div([
     c.section_component(
         "seasonality_scatter_section",
         "Seasonality and distance",
-        #footer=c.info_box_component("", EXPLANATION),
         content=dcc.Graph(id="seasonality_scatter"),
         ),
     ],
@@ -91,7 +84,6 @@ className="flex-fill p-3 d-flex flex-column gap-3"
 
 
 ### RQ2
-
 # 1st callback for setting the range slider max value based on passengers
 @callback(
     Output("passenger-slider", "max"),
