@@ -115,7 +115,10 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
         color="direction",
         barmode="group",
         category_orders={"direction": ["Arrivals", "Departures"]},
-        color_discrete_sequence=px.colors.qualitative.Safe,
+        color_discrete_map={
+            "Arrivals": px.colors.qualitative.Safe[0],
+            "Departures": px.colors.qualitative.Safe[2],
+        },
         labels={
             "airport": "Airport",
             "passengers": "Passengers",
@@ -139,9 +142,11 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
             "Passengers: %{x:,.0f}"
             "<extra></extra>"
             )
-        )
+    )
+
     fig.update_traces(
-        textfont=dict(size=13, color="#242424")
+        marker_pattern_shape="/",
+        selector=dict(name="Arrivals")
     )
 
      # Add one "No data" label per airport
