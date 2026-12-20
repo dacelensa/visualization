@@ -45,7 +45,8 @@ layout = html.Div([
                     className="border p-3 rounded-3"
                 )
             ], className="d-grid align-items-start pt-4 gap-3", style={
-                "grid-template-columns": "1fr minmax(250px, 30%)"
+                #"grid-template-columns": "1fr minmax(250px, 30%)"
+                "grid-template-columns": "1fr"
             })
         ],
         filters=[
