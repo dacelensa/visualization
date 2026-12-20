@@ -143,6 +143,9 @@ def update_annual_traffic(year: int, hide_top_airport: bool):
             "<extra></extra>"
             )
     )
+    fig.update_yaxes(
+        tickfont=dict(size=14)
+    )
 
     fig.update_traces(
         marker_pattern_shape="/",
