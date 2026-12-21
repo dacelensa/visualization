@@ -107,7 +107,7 @@ def update_popular_routes(airport_codes, year):
         to_airport_name = d.airports.loc[row["to_code"], "name"]
         top_10_routes.append(html.Li(html.Div([
             html.Div([
-                html.Span(f"{i + 1}. "), html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
+                html.Span(f"{i + 1}. "), html.Span(from_airport_name, className=airportNameClassName), " - ", html.Span(to_airport_name, className=airportNameClassName)
             ]),
             html.Span(passengers, className=passengerCountClassName)
         ], className=listItemClassName), style=listItemStyle if i % 2 != 0 else None))
@@ -119,7 +119,7 @@ def update_popular_routes(airport_codes, year):
         to_airport_name = d.airports.loc[row["to_code"], "name"]
         bottom_10_routes.append(html.Li(html.Div([
             html.Div([
-                html.Span(f"{i + 1}. "), html.Span(from_airport_name, className=airportNameClassName), " > ", html.Span(to_airport_name, className=airportNameClassName)
+                html.Span(f"{i + 1}. "), html.Span(from_airport_name, className=airportNameClassName), " - ", html.Span(to_airport_name, className=airportNameClassName)
             ]),
             html.Span(passengers, className=passengerCountClassName)
         ], className=listItemClassName), style=listItemStyle if i % 2 != 0 else None))
