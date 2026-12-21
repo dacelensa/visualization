@@ -137,14 +137,6 @@ def build_airport_filter_options(airports_ds: pd.DataFrame, danish_airports: lis
     """
     return airports_ds.loc[danish_airports, "name"].sort_values().to_dict()
 
-def build_destination_country_filter_options(traffic_ds: pd.DataFrame, airports_ds: pd.DataFrame, origin_airports: list[str]) -> list[dict]:
-    """
-    Label = country name, value = country code.
-    """
-    codes = traffic_ds.loc[traffic_ds["from_code"].isin(origin_airports),"to_code"].dropna().unique()
-    countries = (airports_ds["country_name"].reindex(codes).dropna().unique())
-
-    return [{"label": country, "value": country} for country in sorted(countries)]
 
 def build_route_dist_ds(
         traffic_ds: pd.DataFrame, 

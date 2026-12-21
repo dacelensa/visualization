@@ -93,19 +93,10 @@ def _origin_airports(origin_codes):
 
 
 ### RQ3 Seasonality page filters
-def _build_route_df(origin, start_year, end_year, destination=None, same_country=False):
+def _build_route_df(origin, start_year, end_year, destination=None): 
     start_year, end_year = sorted((int(start_year), int(end_year)))
-    destination_codes = None
 
-    if destination:
-        if same_country:
-            country = airport_countries.get(destination)
-
-            destination_codes = data.airports.loc[
-                data.airports["country"] == country
-            ].index.tolist()
-        else:
-            destination_codes = [destination]
+    destination_codes = [destination] if destination else None
 
     return build_route_monthly_ds(
         data.traffic_ds,
@@ -127,12 +118,11 @@ def _build_route_df(origin, start_year, end_year, destination=None, same_country
     Input("route-start-year-filter", "value"),
     Input("route-end-year-filter", "value"),
     Input("explore-destination-filter", "value"),
-    Input("explore-same-country-filter", "value"),
 )
-def update_route_heatmap(origin, start_year, end_year, destination, same_country):
+def update_route_heatmap(origin, start_year, end_year, destination): 
 
     df = _build_route_df(
-        origin, start_year, end_year, destination, same_country
+        origin, start_year, end_year, destination # same_country
     )
 
     if df.empty:
