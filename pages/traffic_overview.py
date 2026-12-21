@@ -13,7 +13,7 @@ from dash_bootstrap_templates import load_figure_template
 load_figure_template("zephyr")
 
 trafficGrowthDecreaseColor = px.colors.qualitative.Safe[1]
-trafficGrowthIncreaseColor = px.colors.qualitative.Safe[6]
+trafficGrowthIncreaseColor = px.colors.qualitative.Safe[3]
 
 titleClassName = "fw-bold fs-3 mb-2"
 
