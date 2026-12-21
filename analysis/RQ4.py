@@ -2,7 +2,6 @@ import pandas as pd
 from haversine import haversine, Unit
 import numpy as np
 import plotly.express as px
-import plotly.graph_objects as go
 ### CLEAN ANALYSIS CODE ###
 
 iata_codes = {
@@ -28,19 +27,6 @@ airport_color_map = {
     iata_codes[code]: color
     for code, color in AIRPORT_COLORS.items()
 }
-
-symbols = [
-    "circle",
-    "square",
-    "diamond",
-    "cross",
-    "star",
-    "triangle-up",
-    "triangle-down",
-    "x"
-]
-
-symbol_map = dict(zip(iata_codes.values(), symbols))
 
 ### ANALYSIS ###
 
@@ -130,72 +116,6 @@ def build_nearby_destinations(
     ] = "Selected"
 
     return result
-
-### SCATTER PLOT ###
-
-def create_destination_scatterplot(result):
-
-    plot_data = result.copy()
-
-    plot_data["plot_color"] = plot_data["display_name"]
-
-    plot_data.loc[
-        plot_data["destination_type"] == "Selected",
-        "plot_color"
-    ] = "Selected"
-
-    plot_data["departure_code"] = plot_data["from_code"].map(
-        iata_codes
-    )
-
-    fig = px.scatter(
-        plot_data,
-        x="distance_from_destination",
-        y="passengers",
-        color="departure_code",
-        hover_name="display_name",
-        text="display_name",
-        color_discrete_map=airport_color_map,
-        labels={
-            "distance_from_destination": "Distance from selected destination (km)",
-            "passengers": "Number of passengers",
-            "departure_code": "Departure airport",
-            "destination_type": "Destination type"
-        },
-        symbol="departure_code",
-        symbol_map=symbol_map,
-        
-    )
-
-    fig.update_traces(
-        marker=dict(size=13, opacity=0.8),
-        textposition="top center"
-    )
-
-    fig.update_traces(showlegend=False)
-    for airport in plot_data["departure_code"].unique():
-        fig.add_trace(
-            go.Scatter(
-                x=[None],
-                y=[None],
-                mode="markers",
-                marker=dict(
-                    symbol=symbol_map[airport],
-                    color="gray",
-                    size=13
-                ),
-                name=airport,
-                showlegend=True
-            )
-        )
-
-        fig.update_layout(
-            height=550,
-            showlegend=True,
-            legend_title_text="Departure airport"
-        )
-
-    return fig
 
 ### POLAR CHART ###
 
