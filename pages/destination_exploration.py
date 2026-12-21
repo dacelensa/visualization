@@ -170,7 +170,7 @@ def update_target_airport_options(origin, current_destination):
     if current_destination in values:
         return options, current_destination
 
-    return options, "LFPG" if "LFPG" in values else None
+    return options, "LEPA" if "LEPA" in values else None
 
 ### RQ4 Visualizations
 @callback(
