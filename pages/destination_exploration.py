@@ -28,7 +28,7 @@ layout = html.Div(
             filters=[
                 c.filter_component(
                     "route-origin-filter", "Departure",
-                    data.danish_airports_filter_options, ["EKCH", "EKBI", "EKAH", "EKYT", "EKEB", "EKKA", "EKRN", "EKSB"],
+                    data.danish_airports_filter_options, ["EKCH", "EKBI", "EKAH", "EKYT", "EKRN"],
                     multi=True, clearable=True
                 ),
 
