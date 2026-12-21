@@ -62,6 +62,15 @@ def build_route_map(airport_codes, year):
     df_flight_paths = route_data_preparation(airport_codes, year)
     df_flight_paths.head()
 
+    hover_texts = df_airports['name'].copy()
+    for i in range(len(df_flight_paths)):
+        from_name = df_airports.loc[df_flight_paths['from_code'][i], 'name']
+        to_code = df_flight_paths['to_code'][i]
+        to_name = df_airports.loc[to_code, 'name']
+        passengers = df_flight_paths['passengers'][i]
+        hover_texts.loc[to_code] += f"<br>{from_name} - {to_name}<br>Passengers: {passengers:,}"
+
+
     fig = go.Figure()
 
     ####
@@ -69,7 +78,7 @@ def build_route_map(airport_codes, year):
         lon = df_airports['longitude'],
         lat = df_airports['latitude'],
         hoverinfo = 'text',
-        text = df_airports['name'],
+        text = hover_texts,
         mode = 'markers',
         marker = dict(
             size = 3,
@@ -103,8 +112,7 @@ def build_route_map(airport_codes, year):
                 mode = 'lines',
                 line = dict(width = 1,color = AIRPORT_COLORS[df_flight_paths['from_code'][i]]),
                 opacity = opacity,
-                hoverinfo = 'text',
-                text = f"{from_name} - {to_name}<br>Passengers: {passengers:,}",
+                hoverinfo = 'skip',
             )
         )
 
@@ -121,7 +129,6 @@ def build_route_map(airport_codes, year):
             center_lon = 10,
             showland = True,
             landcolor = 'rgb(243, 243, 243)',
-            #landcolor = "#e8e8e8",
             countrycolor = 'rgb(204, 204, 204)',
             showcountries = True,
             showframe = True,
