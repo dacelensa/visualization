@@ -73,7 +73,7 @@ def build_route_map(airport_codes, year):
 
     fig = go.Figure()
 
-    ####
+    #airport points
     fig.add_trace(go.Scattergeo(
         lon = df_airports['longitude'],
         lat = df_airports['latitude'],
@@ -89,14 +89,9 @@ def build_route_map(airport_codes, year):
             )
         )))
 
+    #lines
     for i in range(len(df_flight_paths)):
 
-        airport_code= df_flight_paths['from_code'][i]
-        from_name = df_airports.loc[airport_code, 'name']
-        to_name = df_airports.loc[df_flight_paths['to_code'][i], 'name']
-        passengers = df_flight_paths['passengers'][i]
-
-    
         passenger_ratio = float(df_flight_paths['passengers'][i]) / float(df_flight_paths['passengers'].max())
 
         opacity = 1
@@ -112,10 +107,11 @@ def build_route_map(airport_codes, year):
                 mode = 'lines',
                 line = dict(width = 1,color = AIRPORT_COLORS[df_flight_paths['from_code'][i]]),
                 opacity = opacity,
-                hoverinfo = 'skip',
+                hoverinfo = 'skip'
             )
         )
 
+    #map design
     fig.update_layout(
         showlegend = False,
         height = 700,
